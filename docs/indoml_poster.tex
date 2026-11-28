@@ -1,4 +1,4 @@
-\documentclass[paperwidth=76.2cm,paperheight=106.68cm,portrait]{baposter}
+\documentclass[a0paper,portrait]{baposter}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -103,23 +103,23 @@
   \vspace{0.2em}
   \textbf{MDP:} 2D cross grid mapped to a \textbf{73-state 1D discrete MDP per player} with binomial cowrie transitions, 8 safe sanctuaries, and token capture (\emph{Khua}).
 
-  \vspace{0.25em}
+  \vspace{0.2em}
   \begin{center}
-    \includegraphics[width=0.60\linewidth]{korikhel_board.jpg}\\[0.12em]
+    \includegraphics[width=0.58\linewidth]{korikhel_board.jpg}\\[0.1em]
     {\scriptsize The physical Kori Khel cross-board geometry.}
   \end{center}
 
-  \vspace{0.18em}
+  \vspace{0.15em}
   \begin{center}
-    \includegraphics[width=0.64\linewidth]{state_map.pdf}\\[0.12em]
+    \includegraphics[width=0.62\linewidth]{state_map.pdf}\\[0.1em]
     {\scriptsize 73-State 1D MDP: Base $\to$ Shared Track $\to$ Home Corridor $\to$ Ghai.}
   \end{center}
 
-  \vspace{0.18em}
+  \vspace{0.15em}
   \textbf{Asymmetric Stochastic Cowrie Model}
   \begin{center}
-  \small$K \sim \mathrm{Binomial}(6,\;p=0.5),\quad \mathbb{P}(K=k)=\binom{6}{k}(0.5)^6$\\[0.12em]
-  \includegraphics[width=0.72\linewidth]{roll_distribution.pdf}
+  \small$K \sim \mathrm{Binomial}(6,\;p=0.5),\quad \mathbb{P}(K=k)=\binom{6}{k}(0.5)^6$\\[0.1em]
+  \includegraphics[width=0.70\linewidth]{roll_distribution.pdf}
   \end{center}
 
   \vspace{-0.2em}
@@ -205,20 +205,20 @@
   \raggedright
   \textbf{Setup:} Standard PPO vs.\ Maskable PPO, \textbf{2.0M timesteps}, benchmarked over \textbf{1,000 matches} against 3 heuristic opponents.
 
-  \vspace{0.2em}
+  \vspace{0.15em}
   \textbf{Training Dynamics (Moving Avg, Window\,=\,50)}
   \begin{center}
-    \includegraphics[width=0.86\linewidth]{reward_curve.png}\\[0.1em]
-    {\scriptsize Moving Avg.\ Episode Reward --- Standard PPO vs.\ Maskable PPO.}\\[0.25em]
-    \includegraphics[width=0.86\linewidth]{length_curve.png}\\[0.1em]
+    \includegraphics[width=0.82\linewidth]{reward_curve.png}\\[0.08em]
+    {\scriptsize Moving Avg.\ Episode Reward --- Standard PPO vs.\ Maskable PPO.}\\[0.2em]
+    \includegraphics[width=0.82\linewidth]{length_curve.png}\\[0.08em]
     {\scriptsize Moving Avg.\ Episode Length --- longer episodes indicate competitive play.}
   \end{center}
 
-  \vspace{0.18em}
+  \vspace{0.15em}
   \textbf{Head-to-Head Evaluation (1,000 Matches)}
   \begin{center}
-  \footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
-  \begin{tabular}{@{}lcc@{}}
+  \footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.15}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
     \toprule
     \textbf{Metric} & \textbf{Std.\ PPO} & \textbf{Maskable PPO} \\
     \midrule
@@ -227,7 +227,7 @@
     Avg Turns / Match & 53.0     & \textbf{59.3}     \\
     Mean Ep.\ Reward  & +88.24   & \textbf{+115.15}  \\
     \bottomrule
-  \end{tabular}
+  \end{tabular*}
   \end{center}
 
   \vspace{0.05em}
