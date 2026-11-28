@@ -69,10 +69,9 @@
 \headerbox{Introduction: Traditional Indian Games as RL Benchmarks}{%
   name=introduction,column=0,row=0,span=2}{%
   \raggedright
-  Digital representation of India's traditional games preserves cultural heritage while opening novel multi-agent AI challenges.
-  This work brings \textbf{Kori Khel} into RL research as a formally defined Gymnasium environment.
+  Digitizing traditional Indian games preserves cultural heritage while introducing novel multi-agent RL challenges.
 
-  \vspace{0.3em}
+  \vspace{0.25em}
   \begin{tcbraster}[raster columns=3, raster equal height,
     raster column skip=0.7em,
     colback=orange!8, colframe=lrecorange,
@@ -81,106 +80,99 @@
     halign=flush left,
     coltitle=white, fonttitle=\sf\bfseries\small]
   \begin{tcolorbox}[title={1. WHERE to act:}]
-    \textbf{RL Game Research:} Existing benchmarks focus on Western games (Chess, Atari). Regional games with asymmetric stochasticity and hard entry conditions remain unmodeled in RL literature.
+    \textbf{RL Game Research:} Standard benchmarks focus on Western games (Chess, Atari), leaving regional stochastic games unmodeled.
   \end{tcolorbox}
   \begin{tcolorbox}[title={2. HOW to move:}]
-    \textbf{Digital Indian Games:} We formalize Kori Khel---a physical oral-tradition Assamese board game---into a standard Gymnasium environment with reproducible APIs for AI research.
+    \textbf{Digital Indian Games:} We formalize Assam's oral-tradition \emph{Kori Khel} into a reproducible Gymnasium environment.
   \end{tcolorbox}
   \begin{tcolorbox}[title={3. WHY it acts:}]
-    \textbf{Why KoriKhelEnv?} Tokens remain trapped at Base ($s=0$) until an exact \emph{Jagowa} roll, creating an entry bottleneck where unmasked gradient descent reliably fails.
+    \textbf{Why KoriKhelEnv?} Tokens stay trapped at Base ($s=0$) until a \emph{Jagowa} roll, creating an entry bottleneck where unmasked PPO fails.
   \end{tcolorbox}
   \end{tcbraster}
 
-  \vspace{0.3em}
-  \textbf{Key Contributions:} (1) Formal 73-state discrete 1D MDP mapping; (2) Open-source Gymnasium environment \textbf{KoriKhelEnv}; (3) Empirical proof that invalid action masking is mathematically essential for hard entry conditions.
+  \vspace{0.25em}
+  \textbf{Contributions:} (1) 73-state discrete 1D MDP; (2) Open-source \textbf{KoriKhelEnv} API; (3) Proof that action masking is essential for hard entry bottlenecks.
 }
 
 \headerbox{1. Kori Khel Game Formalization}{%
   name=problem,span=1,column=0,below=introduction}{%
   \raggedright
-  \textbf{Context:} Kori Khel is a 4-player race game native to Assam, India, played on a cross-shaped board, structurally related to Pachisi and Ludo.
+  \textbf{Game \& MDP:} Kori Khel is a 4-player Assamese cross-board race game (related to Pachisi), mapped into a \textbf{73-state 1D MDP per player} with binomial dice, 8 safe zones, and captures (\emph{Khua}).
 
-  \vspace{0.2em}
-  \textbf{MDP:} 2D cross grid mapped to a \textbf{73-state 1D discrete MDP per player} with binomial cowrie transitions, 8 safe sanctuaries, and token capture (\emph{Khua}).
+  \vspace{0.25em}
+  \begin{center}
+    \includegraphics[width=0.62\linewidth]{korikhel_board.jpg}\\[0.12em]
+    {\scriptsize Physical Kori Khel cross-board geometry.}
+  \end{center}
 
   \vspace{0.2em}
   \begin{center}
-    \includegraphics[width=0.58\linewidth]{korikhel_board.jpg}\\[0.1em]
-    {\scriptsize The physical Kori Khel cross-board geometry.}
+    \includegraphics[width=0.66\linewidth]{state_map.pdf}\\[0.12em]
+    {\scriptsize 73-State 1D MDP: Base $\to$ Shared Track $\to$ Home $\to$ Ghai.}
   \end{center}
 
-  \vspace{0.15em}
-  \begin{center}
-    \includegraphics[width=0.62\linewidth]{state_map.pdf}\\[0.1em]
-    {\scriptsize 73-State 1D MDP: Base $\to$ Shared Track $\to$ Home Corridor $\to$ Ghai.}
-  \end{center}
-
-  \vspace{0.15em}
+  \vspace{0.2em}
   \textbf{Asymmetric Stochastic Cowrie Model}
   \begin{center}
-  \small$K \sim \mathrm{Binomial}(6,\;p=0.5),\quad \mathbb{P}(K=k)=\binom{6}{k}(0.5)^6$\\[0.1em]
-  \includegraphics[width=0.70\linewidth]{roll_distribution.pdf}
+  \small$K \sim \mathrm{Binomial}(6,\;p=0.5),\quad \mathbb{P}(K=k)=\binom{6}{k}(0.5)^6$\\[0.12em]
+  \includegraphics[width=0.74\linewidth]{roll_distribution.pdf}
   \end{center}
 
-  \vspace{-0.2em}
+  \vspace{-0.1em}
   \begin{itemize}\compresslist\footnotesize\raggedright
-    \item \textbf{Jagowa ($k=1$, 10 steps + bonus):} Mandatory entry roll; releases tokens from Base ($s=0 \to 1$).
-    \item \textbf{Pochi ($k=5$, 25 steps)} and \textbf{Mudra ($k=0$, 12 steps):} High-value rolls granting bonus turns.
-    \item \textbf{3-Blow Rule:} Three consecutive bonus turns voids all accumulated steps.
-    \item \textbf{Board Regions:} Base, Track ($s\!\in\![1,64]$) with 8 Safe Zones, Home Corridor ($s\!\in\![65,72]$), Ghai ($s=73$).
+    \item \textbf{Jagowa ($k=1$, 10 steps + bonus):} Mandatory roll to release a token from Base ($s=0 \to 1$).
+    \item \textbf{Pochi ($k=5$, 25)} \& \textbf{Mudra ($k=0$, 12):} High-value rolls granting bonus turns.
+    \item \textbf{3-Blow Rule:} Three consecutive bonus turns void all accumulated steps.
+    \item \textbf{Board Regions:} Base ($0$), Shared Track $[1,64]$ (8 Safe Zones), Home $[65,72]$, Ghai ($73$).
   \end{itemize}
 }
 
 \headerbox{2. Observation, Action Space \& Rewards}{%
   name=Features,column=1,below=introduction,span=1}{%
   \raggedright
-  \textbf{Design Challenge:} Coordinating 4 tokens under high-variance stochastic rolls while avoiding invalid-action exploration collapse.
-
-  \vspace{0.25em}
-  \textbf{Approach:} 30-d tactical observation vector with discrete token selection and dense progress rewards.
+  \textbf{Architecture:} Coordinating 4 tokens under high-variance cowrie rolls using a 30-d tactical state, discrete token selection, and action masking.
 
   \vspace{0.35em}
   \begin{center}\small
   \begin{tcolorbox}[colback=orange!8,colframe=lrecorange,boxrule=0.8pt,arc=1.5mm,%
-    left=4pt,right=4pt,top=4pt,bottom=4pt,width=0.98\linewidth,halign=center]
+    left=4pt,right=4pt,top=5pt,bottom=5pt,width=0.98\linewidth,halign=center]
     \textbf{State} $\mathbf{o}\in\mathbb{Z}^{30}$
-    $\;\longrightarrow\;$ \textbf{Policy} $\pi_\theta(a|\mathbf{o})$ [Action Masked]
+    $\;\longrightarrow\;$ \textbf{Policy} $\pi_\theta(a|\mathbf{o})$ [Masked]
     $\;\longrightarrow\;$ \textbf{Action} $a\in\{0,1,2,3\}$
   \end{tcolorbox}
   \end{center}
 
-  \vspace{0.35em}
+  \vspace{0.4em}
   \textbf{Observation Vector $\mathbf{o} \in \mathbb{Z}^{30}$}
   \vspace{0.15em}
   \begin{center}
-  \footnotesize\renewcommand{\arraystretch}{1.22}
+  \footnotesize\renewcommand{\arraystretch}{1.28}
   \begin{tabular}{@{}lp{0.58\linewidth}r@{}}
     \toprule
     \textbf{Feature} & \textbf{Semantic Description} & \textbf{Dim} \\
     \midrule
-    $s_{0..3}$                 & Agent token coordinates, $[0,73]$        & 4  \\
-    $s^{\mathrm{opp}}_{1..12}$ & Opponent positions across 3 seats        & 12 \\
-    $r$                        & Cowrie roll outcome, $[0,25]$            & 1  \\
-    $b$                        & Bonus-turn flag, $\{0,1\}$               & 1  \\
-    $\mathbf{c}_{0..3}$        & Capture opportunities, $\{0,1\}^4$      & 4  \\
-    $\mathbf{z}_{0..3}$        & Safe-zone landings, $\{0,1\}^4$         & 4  \\
-    $\mathbf{d}_{0..3}$        & Rear threat distances, $[0,64]^4$       & 4  \\
+    $s_{0..3}$                 & Agent token coordinates, $[0,73]$   & 4  \\
+    $s^{\mathrm{opp}}_{1..12}$ & Opponent positions (3 seats)        & 12 \\
+    $r$                        & Cowrie roll outcome, $[0,25]$       & 1  \\
+    $b$                        & Bonus-turn flag, $\{0,1\}$          & 1  \\
+    $\mathbf{c}_{0..3}$        & Capture opportunities, $\{0,1\}^4$ & 4  \\
+    $\mathbf{z}_{0..3}$        & Safe-zone landings, $\{0,1\}^4$    & 4  \\
+    $\mathbf{d}_{0..3}$        & Rear threat distances, $[0,64]^4$  & 4  \\
     \bottomrule
   \end{tabular}
   \end{center}
 
-  \vspace{0.35em}
-  \textbf{Action Space}\\[0.15em]
-  Discrete $a \in \{0, 1, 2, 3\}$ --- selects which of the 4 tokens to advance.
+  \vspace{0.4em}
+  \textbf{Action Space:} Discrete $a \in \{0, 1, 2, 3\}$ selecting which token to advance.
 
-  \vspace{0.35em}
+  \vspace{0.45em}
   \textbf{Reward Formulation}
   \[
     \mathcal{R}(s, a, s') = r_{\mathrm{progress}} + r_{\mathrm{event}}
   \]
   \vspace{-0.6em}
   \begin{center}
-  \footnotesize\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.22}
+  \footnotesize\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.28}
   \begin{tabular}{@{}lrlr@{}}
     \toprule
     \textbf{Term} & \textbf{Value} & \textbf{Term} & \textbf{Value} \\
@@ -193,31 +185,31 @@
   \end{tabular}
   \end{center}
 
-  \vspace{0.15em}
+  \vspace{0.25em}
   \begin{itemize}\compresslist\footnotesize\raggedright
-    \item \textbf{Reward Scaling:} Ghai ($+30$) kept below terminal win ($+100$) to encourage multi-token coordination; captures symmetric ($\pm20$).
-    \item \textbf{Action Masking:} Zeroes logits of illegal actions, preventing gradient distortion at the entry bottleneck.
+    \item \textbf{Reward Scaling:} Ghai ($+30$) $<$ Win ($+100$) promotes multi-token coordination; captures are symmetric ($\pm20$).
+    \item \textbf{Action Masking:} Zeroes illegal action logits, preventing gradient collapse at Base entry.
   \end{itemize}
 }
 
 \headerbox{3. Empirical Benchmarks \& Findings}{%
   name=error,column=2,row=0,span=1}{%
   \raggedright
-  \textbf{Setup:} Standard PPO vs.\ Maskable PPO, \textbf{2.0M timesteps}, benchmarked over \textbf{1,000 matches} against 3 heuristic opponents.
+  \textbf{Setup:} Standard PPO vs.\ Maskable PPO (\textbf{2.0M steps}), evaluated over \textbf{1,000 matches} against 3 heuristic opponents.
 
-  \vspace{0.15em}
+  \vspace{0.2em}
   \textbf{Training Dynamics (Moving Avg, Window\,=\,50)}
   \begin{center}
-    \includegraphics[width=0.82\linewidth]{reward_curve.png}\\[0.08em]
-    {\scriptsize Moving Avg.\ Episode Reward --- Standard PPO vs.\ Maskable PPO.}\\[0.2em]
-    \includegraphics[width=0.82\linewidth]{length_curve.png}\\[0.08em]
-    {\scriptsize Moving Avg.\ Episode Length --- longer episodes indicate competitive play.}
+    \includegraphics[width=0.84\linewidth]{reward_curve.png}\\[0.1em]
+    {\scriptsize Moving Avg.\ Episode Reward (Std.\ PPO vs.\ Maskable PPO).}\\[0.25em]
+    \includegraphics[width=0.84\linewidth]{length_curve.png}\\[0.1em]
+    {\scriptsize Moving Avg.\ Episode Length (turns).}
   \end{center}
 
-  \vspace{0.15em}
+  \vspace{0.2em}
   \textbf{Head-to-Head Evaluation (1,000 Matches)}
   \begin{center}
-  \footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.15}
+  \footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.18}
   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
     \toprule
     \textbf{Metric} & \textbf{Std.\ PPO} & \textbf{Maskable PPO} \\
@@ -230,28 +222,26 @@
   \end{tabular*}
   \end{center}
 
-  \vspace{0.05em}
+  \vspace{0.1em}
   \begin{itemize}\compresslist\footnotesize\raggedright
-    \item \textbf{Rule Adherence:} Maskable PPO guarantees 100\% legal moves; Std.\ PPO commits 11.6\% illegal moves at 2M steps.
-    \item \textbf{Episode Dynamics:} Std.\ PPO ends sooner (53.0 turns) due to invalid-action penalties; Maskable PPO sustains competitive play (59.3 turns).
-    \item \textbf{Competitive Dominance:} Maskable PPO achieves \textbf{38.10\%} win rate vs.\ 25.0\% random baseline.
+    \item \textbf{Rule Adherence:} Maskable PPO guarantees 100\% legal moves; Std.\ PPO still commits 11.6\% illegal moves at 2M steps.
+    \item \textbf{Episode Length:} Std.\ PPO finishes sooner (53.0 turns) from invalid-action penalties; Maskable PPO sustains 59.3 turns.
+    \item \textbf{Win Rate:} Maskable PPO achieves \textbf{38.10\%} (vs.\ 25.0\% random baseline).
   \end{itemize}
 
-  \vspace{0.2em}
+  \vspace{0.25em}
   \begin{tcolorbox}[colback=orange!8,colframe=lrecorange,boxrule=0.8pt,arc=2mm,
     left=5pt,right=5pt,top=4pt,bottom=4pt,title={\textsf{\textbf{Conclusion}}},
     halign=flush left,coltitle=white,fonttitle=\sf\bfseries\small]
   \footnotesize
-  \textbf{Takeaways:} Action masking is mathematically essential for stochastic games with hard entry conditions.
-  KoriKhelEnv is the first formal RL environment for indigenous Assamese games.\\[0.3em]
-  {\scriptsize Schulman et al., ``PPO,'' arXiv:1707.06347 (2017).
-  Huang \& Onta\~{n}\'on, ``Action Masking in Policy Gradients,'' FLAIRS (2022).}
+  Action masking is essential for stochastic games with hard entry conditions. KoriKhelEnv establishes the first RL benchmark for indigenous Assamese games.\\[0.25em]
+  {\scriptsize Schulman et al., ``PPO,'' arXiv:1707.06347 (2017). Huang \& Onta\~{n}\'on, ``Action Masking,'' FLAIRS (2022).}
   \end{tcolorbox}
 }
 
 \headerbox{Research Lab \& Code Repository}{name=lab,column=2,span=1,below=error}{%
   \begin{center}
-  \vspace{0.1em}
+  \vspace{0.15em}
   \begin{tabular}{@{}c@{\hspace{1.8em}}c@{}}
     \includegraphics[width=0.30\linewidth]{rbl_logo.png} &
     \includegraphics[width=0.30\linewidth]{QR_repo.png} \\[0.2em]
@@ -262,7 +252,7 @@
     &
     {\texttt{\scriptsize assamese-games-rl-suite}} \\
   \end{tabular}
-  \vspace{0.1em}
+  \vspace{0.15em}
   \end{center}
 }
 
