@@ -1,0 +1,336 @@
+%\documentclass[a0paper,portrait]{baposter}
+\documentclass[a0paper,width=76.2,height=106.68,portrait]{baposter}
+\usepackage{pifont}
+
+\usepackage{wrapfig}
+\usepackage{lmodern}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{hyperref}
+\usepackage{times}
+\usepackage{tabularx}
+\usepackage{latexsym}
+\usepackage{graphicx}
+\renewcommand{\UrlFont}{\ttfamily\small}
+\usepackage{booktabs, adjustbox}
+\usepackage{amsmath}
+\usepackage{calligra}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{makecell}
+\usepackage{multicol}
+\usepackage{tcolorbox}
+\tcbuselibrary{raster}
+\usepackage[utf8]{inputenc} %unicode support
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,bm}
+% \usepackage{caption,lipsum}
+\selectcolormodel{cmyk}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{afterpage} 
+\usepackage{diagbox}
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary and may be commented out.
+% However, it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+\usepackage{amssymb}
+% This is also not strictly necessary and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+
+\usepackage{float}
+\usepackage{microtype}
+\graphicspath{{figures/}}
+% \restylefloat{figure}
+
+\newcommand{\compresslist}{%
+\setlength{\itemsep}{0pt}%
+\setlength{\parskip}{1pt}%
+\setlength{\parsep}{0pt}%
+}
+
+\newenvironment{boenumerate}
+  {\begin{enumerate}\renewcommand\labelenumi{\textbf\theenumi.}}
+  {\end{enumerate}}
+
+
+
+\begin{document}
+\typeout{Poster rendering started}
+
+\definecolor{lrecorange}{RGB}{211,115,64}
+% \definecolor{lrecorange}{cmyk}{0, 0.45, 0.70, 0.17}
+\definecolor{darkgreen}{cmyk}{0.8,0,0.8,0.45}
+\definecolor{lightgreen}{cmyk}{0.8,0,0.8,0.25}
+
+
+
+
+% \begin{poster}
+% {
+% grid=false,
+% headerborder=open, % Adds a border around the header of content boxes
+% colspacing=1em, % Column spacing
+% bgColorOne=white, % Background color for the gradient on the left side of the poster
+% bgColorTwo=white, % Background color for the gradient on the right side of the poster
+% borderColor=blue, % Border color
+% headerColorOne=blue!90, % Background color for the header in the content boxes (left side)
+% headerColorTwo=lightgreen, % Background color for the header in the content boxes (right side)
+% headerFontColor=white, % Text color for the header text in the content boxes
+% boxColorOne=white, % Background color of the content boxes
+% textborder=rounded, %rectangle, % Format of the border around content boxes, can be: none, bars, coils, triangles, rectangle, rounded, roundedsmall, roundedright or faded
+% % eyecatcher=false, % Set to false for ignoring the left logo in the title and move the title left
+% headerheight=0.13\textheight, % Height of the header
+% headershape=rounded, % Specify the rounded corner in the content box headers, can be: rectangle, small-rounded, roundedright, roundedleft or rounded
+% headershade=plain,
+% headerfont=\large\textsf, % Large, bold and sans serif font in the headers of content boxes
+% %textfont={\setlength{\parindent}{1.5em}}, % Uncomment for paragraph indentation
+% linewidth=1.5pt % Width of the border lines around content boxes
+% }
+
+\begin{poster}
+{
+grid=false,
+headerborder=open,
+colspacing=1em,
+bgColorOne=white,
+bgColorTwo=white,
+borderColor=lrecorange!70,
+headerColorOne=lrecorange!70,
+headerColorTwo=orange!20,
+headerFontColor=black,
+boxColorOne=white,
+textborder=rounded,
+headerheight=0.15\textheight,
+headershape=rounded,
+headerfont=\large\textsf,
+linewidth=1pt
+}
+% {
+% grid=false,
+% headerborder=open,
+% colspacing=1em,
+% bgColorOne=white,
+% bgColorTwo=white,
+% borderColor=blue,
+% headerColorOne=blue!90,
+% headerColorTwo=blue!60,
+% headerFontColor=white,
+% boxColorOne=white,
+% textborder=rounded,
+% headerheight=0.15\textheight,
+% headershape=rounded,
+% headerfont=\large\textsf,
+% linewidth=1.5pt
+% }
+%%% LOGO-1 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+{
+\includegraphics[width=0.1\linewidth]{PAIR.png}
+}
+%----------------------------------------------------------------------------------------
+%	TITLE AND AUTHOR NAME
+%----------------------------------------------------------------------------------------
+%
+{
+{\fontsize{19}{23}\selectfont \textcolor{blue}{Embodied Intelligence for Human-Centred Robotic Control: Affordance Grounding, Muscle-Synergy Action Spaces, and Interpretable Locomotion Policies}}
+}
+{\sf \large \vspace{0.4em}\\
+
+Mrityunjay Bayan$^{1}$, Pragyan Paul$^{1}$, Snehal Kalita$^{1}$, Rupam Bhattacharyya$^{1}$ and Shyamanta~M.~Hazarika$^{2}$
+\vspace{0.2em}\\
+\small{$^{1}$Gauhati University, Assam, India \quad $\cdot$ \quad $^{2}$Indian Institute of Technology Guwahati, Assam, India
+\vspace{0.1em}\\
+\texttt{\{mrityunjaybayanguist45@gmail.com, pragyanpaul82@gmail.com, snehalkalita@gmail.com, rupam@gauhati.ac.in, s.m.hazarika@iitg.ac.in\}}}\\
+\vspace{0.1em}
+\sf \large{
+\textcolor{blue}{\textbf{Theme: Healthcare \& Medical Technologies}}
+}
+}
+%%% LOGO-2 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+{
+\includegraphics[width=0.2\linewidth]{anrf.jpg}
+}
+
+% \rule{20cm}{0.5pt}
+% \\
+% \vspace{0.3em}
+% \rule{20cm}{0.5pt}
+
+\vspace{-2em}
+%----------------------------------------------------------------------------------------
+%	INTRODUCTION (span 2)
+%----------------------------------------------------------------------------------------
+\headerbox{Introduction: Three Capabilities for Human-Centred Robots}{name=introduction,column=0,row=0, span=2}{
+Assistive robots in homes, hospitals and rehabilitation serve users who are rarely engineers and often do not speak English. Three studies, one per capability such a robot needs:
+
+\vspace{0.2em}
+\begin{tcbraster}[raster columns=3, raster equal height, raster column skip=0.8em, colback=orange!8, colframe=lrecorange, boxrule=1pt, arc=2mm, left=4pt, right=4pt, top=3pt, bottom=3pt, coltitle=white, fonttitle=\sf\bfseries]
+\begin{tcolorbox}[title={1. WHERE to act}]
+Find the object part an action applies to (handle for \emph{hold}, blade for \emph{cut}) from English, Hindi or Assamese instructions.
+\end{tcolorbox}
+\begin{tcolorbox}[title={2. HOW to move}]
+Control over-actuated musculoskeletal models (80--273 muscles) through a learned low-dimensional synergy space.
+\end{tcolorbox}
+\begin{tcolorbox}[title={3. WHY it acts}]
+Distil neural walking controllers into readable equations and diagnose why they fail.
+\end{tcolorbox}
+\end{tcbraster}
+}
+
+%----------------------------------------------------------------------------------------
+%	STUDY 1 (column 0)
+%----------------------------------------------------------------------------------------
+\headerbox{1. Multilingual Affordance Grounding}{name=problem,span=1,column=0,below=introduction}{
+\textbf{Problem:} Robots only understand English.
+
+\vspace{0.4em}\textbf{Our approach:} All languages share \emph{one} 512-d query space (CLIP; IndicBERT~v2 + aligner) and one \textbf{text-gated feature pyramid} and the network draws a heat-map of \emph{where} to act using a decoder. We test it only on objects it has never seen.
+
+\vspace{0.6em}
+\begin{center}
+\includegraphics[width=\linewidth]{aff_framework.png}
+\end{center}
+\vspace{0.2em}
+\begin{center}
+\includegraphics[width=\linewidth]{aff_qualitative.png}\\[-0.2em]
+{\small Examples on unseen objects: photo, correct answer, our prediction.}
+\end{center}
+
+\vspace{1.0em}\textbf{\large What we found}
+\begin{center}
+\includegraphics[width=\linewidth]{simple_grounding.pdf}
+\end{center}
+\vspace{-0.4em}
+\begin{itemize}\compresslist
+\item It follows the instruction in \textbf{all three languages}.
+\end{itemize}
+}
+
+%----------------------------------------------------------------------------------------
+%	STUDY 2 (column 1)
+%----------------------------------------------------------------------------------------
+\headerbox{2. Muscle-Synergy Action Spaces}{name=Features,column=1,below=introduction,span=1}{
+\textbf{Problem:} An 80--273 muscles musculoskeletal model is too hard to control muscle by muscle. It falls every time.
+
+\vspace{0.4em}\textbf{Our approach:} learn which muscles work together (\emph{muscle synergies}). A \textbf{frozen synergy decoder} lets TD-MPC2 plan with just $K$ synergies instead of 80--273 muscles.
+
+\begin{center}
+\includegraphics[width=\linewidth]{syn_pipeline.pdf}
+\end{center}
+
+\vspace{0.8em}\textbf{\large What we found}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{simple_synergy.pdf}
+\end{center}
+\vspace{-0.4em}
+\begin{itemize}\compresslist
+\item Walking without a fall: \textbf{0\% $\rightarrow$ 100\%}.
+\item Synergies learned on flat ground also work on \textbf{rough ground}: \textbf{0\% $\rightarrow$ 76\%}
+\item Table tennis (273 muscles): \textbf{0.3\% $\rightarrow$ 26.1\%} successful returns.
+\end{itemize}
+
+\begin{center}
+\includegraphics[width=0.88\linewidth]{MyoSuite_MyoLegWalk_Flat_Filmstrip.png}\\[-0.2em]
+{\small Our 80-muscle model walking with synergies.}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.88\linewidth]{MyoSuite_TableTennis_Filmstrip.png}\\[-0.2em]
+{\small Our 273-muscle model playing table tennis with synergies.}
+\end{center}
+
+}
+
+%----------------------------------------------------------------------------------------
+%	STUDY 3 (column 2)
+%----------------------------------------------------------------------------------------
+\headerbox{3. Interpretable Locomotion Policies}{name=error,column=2,row=0,span=1}{
+\textbf{Problem:} Neural network controllers are black boxes.
+
+\vspace{0.4em}\textbf{Our approach:} convert a walking neural controller into \textbf{one simple equation per joint}, then use DeepSHAP to see which sensor signals each controller relies on.
+
+\vspace{0.3em}
+\begin{center}
+\small
+\begin{tcolorbox}[colback=orange!8,colframe=lrecorange,boxrule=0.8pt,arc=1.5mm,left=3pt,right=3pt,top=2pt,bottom=2pt,width=0.98\linewidth]
+\centering
+\textbf{SAC expert} $\rightarrow$ \textbf{L1}: top-5 inputs/joint $\rightarrow$ \textbf{PySR}: one equation/joint $\rightarrow$ \textbf{DeepSHAP}: what the expert uses vs.\ what equations keep
+\end{tcolorbox}
+\end{center}
+
+\vspace{0.8em}\textbf{\large What we found}
+\begin{center}
+\includegraphics[width=0.88\linewidth]{simple_distill.pdf}
+\end{center}
+\vspace{-0.4em}
+\begin{itemize}\compresslist
+\item The equations are readable, but the robot \textbf{falls over} ($-87\%$).
+\item \textbf{Why:} the neural controller balances using \emph{foot-contact} signals, but the search for short equations throws them away. We call this \textbf{mechanical blindness}.
+\item Keeping speed signals helps (37\% kept). The equation search itself must respect physics.
+\end{itemize}
+}
+
+%----------------------------------------------------------------------------------------
+%	CONCLUSION (span 2)
+%----------------------------------------------------------------------------------------
+\headerbox{Conclusion}{name=references,column=2,span=1,below=error}{
+\textbf{Three building blocks} for robots that work alongside people: one shared grounding network for three languages; synergy spaces making 80--273-muscle control tractable; a pipeline explaining why interpretable controllers fail.
+}
+%----------------------------------------------------------------------------------------
+%	OUR RESEARCH LAB (column 2) - Responsible Bot Lab
+%----------------------------------------------------------------------------------------
+\headerbox{Our Research Lab}{name=lab,column=2,span=1,below=references}{
+\begin{center}
+\begin{tabular}{@{}c@{\hspace{1.2em}}c@{}}
+\raisebox{-0.5\height}{\includegraphics[width=0.3\linewidth]{rbl_logo.png}} &
+\raisebox{-0.5\height}{\includegraphics[width=0.3\linewidth]{rbl_qr.png}} \\
+\end{tabular}\\[0.3em]
+{\texttt{responsiblebotlab.in}}
+\end{center}
+\vspace{-0.6em}
+}
+
+\headerbox{Scan Me}{name=Contacts,column=2,span=1,below=lab,headerborder=none,textborder=none}{
+\centering
+\begin{tabular}{c|c}
+    \includegraphics[width=0.42\linewidth]{QR_Code_PAIR.png} & \includegraphics[width=0.42\linewidth]{QR_PAIR_Workshop.png} \\
+\end{tabular}
+}
+
+
+
+% \headerbox{}{name=foottext, column=0, span=4, above=bottom,headerborder=none,boxColorOne=orange!60,boxColorTwo=red!20, textborder=none,boxheaderheight=0.5pt, headershape=rectangle, textFontColor=white}
+\headerbox{}{
+name=foottext,
+column=0,
+span=3,
+above=bottom,
+headerborder=none,
+boxColorOne=lrecorange,
+textborder=none,
+boxheaderheight=0.5pt,
+headershape=rectangle,
+textFontColor=black
+}
+{\color{white}{\textbf{ANRF PAIR Project Hub \& Spoke Network Workshop at IIT Guwahati, 23rd \& 24th Nov. 2026}}
+}
+
+\end{poster}
+
+\end{document}
