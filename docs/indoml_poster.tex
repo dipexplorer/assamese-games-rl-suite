@@ -113,32 +113,38 @@
 %% ============================================================
 \headerbox{1. Kori Khel Game Formalization}{%
   name=problem,span=1,column=0,below=introduction}{%
+
   \textbf{Context:} Kori Khel is a 4-player race game native to Assam, India, played on a cross-shaped board, structurally related to Pachisi/Ludo.
 
   \vspace{0.2em}
   \textbf{MDP Formalization:} We map the 2D cross grid (4 arms $\times$ 3$\times$8 cells) into a \textbf{73-state 1D discrete MDP per player}, incorporating binomial cowrie transitions, 8 safe sanctuaries, and token capture mechanics (\emph{Khua}).
 
-  \vspace{0.25em}
+  % --- Board image (large, full width) ---
+  \vspace{0.3em}
   \begin{center}
-  \begin{tabular}{@{}c@{\hspace{0.4em}}c@{}}
-    \includegraphics[width=0.44\linewidth]{korikhel_board.jpg} &
-    \includegraphics[width=0.52\linewidth]{state_map.pdf} \\
-    {\scriptsize Physical Cross-Board} & {\scriptsize 73-State MDP Mapping} \\
-  \end{tabular}
+    \includegraphics[width=0.88\linewidth]{korikhel_board.jpg}\\[0.2em]
+    {\footnotesize The physical Kori Khel cross-board geometry.}
   \end{center}
 
-  \vspace{0.1em}
+  % --- State map (large, full width) ---
+  \vspace{0.2em}
+  \begin{center}
+    \includegraphics[width=0.92\linewidth]{state_map.pdf}\\[0.2em]
+    {\footnotesize 73-State 1D MDP: Base $\to$ Track $\to$ Home Corridor $\to$ Ghai.}
+  \end{center}
+
+  \vspace{0.2em}
   \textbf{Asymmetric Stochastic Cowrie Model}
   \begin{center}
   \small$K \sim \mathrm{Binomial}(6,\;p=0.5),\quad \mathbb{P}(K=k)=\binom{6}{k}(0.5)^6$\\[0.15em]
-  \includegraphics[width=0.86\linewidth]{roll_distribution.pdf}
+  \includegraphics[width=0.90\linewidth]{roll_distribution.pdf}
   \end{center}
 
-  \vspace{-0.3em}
+  \vspace{-0.2em}
   \begin{itemize}\compresslist\footnotesize
     \item \textbf{Jagowa ($k=1$, 10 steps + bonus):} Mandatory entry roll to release tokens from Base ($s=0 \to 1$).
     \item \textbf{Pochi ($k=5$, 25 steps)} and \textbf{Mudra ($k=0$, 12 steps):} High-value rolls granting bonus turns.
-    \item \textbf{3-Blow Rule:} Three consecutive bonus turns voids all accumulated steps for that turn.
+    \item \textbf{3-Blow Rule:} Three consecutive bonus turns voids all accumulated steps.
     \item \textbf{Board Regions:} Base ($s=0$), Shared Track ($s\!\in\![1,64]$) with 8 Safe Zones, Home Corridor ($s\!\in\![65,72]$), Goal Ghai ($s=73$).
   \end{itemize}
 }
@@ -148,9 +154,10 @@
 %% ============================================================
 \headerbox{2. Observation, Action Space \& Rewards}{%
   name=Features,column=1,below=introduction,span=1}{%
+
   \textbf{Design Challenge:} Coordinating 4 tokens under high-variance stochastic rolls while avoiding invalid-action exploration collapse.
 
-  \vspace{0.2em}
+  \vspace{0.15em}
   \textbf{Approach:} 30-d tactical observation vector with discrete token selection and dense progress rewards.
 
   \vspace{0.2em}
@@ -164,39 +171,39 @@
   \end{tcolorbox}
   \end{center}
 
-  \vspace{0.2em}
+  \vspace{0.25em}
   \textbf{Observation Vector $\mathbf{o} \in \mathbb{Z}^{30}$}
   \vspace{0.1em}
 
   \begin{center}
-  \footnotesize\renewcommand{\arraystretch}{1.05}
-  \begin{tabular}{@{}lp{0.62\linewidth}r@{}}
+  \footnotesize\renewcommand{\arraystretch}{1.08}
+  \begin{tabular}{@{}lp{0.60\linewidth}r@{}}
     \toprule
     \textbf{Feature} & \textbf{Semantic Description} & \textbf{Dim} \\
     \midrule
-    $s_{0..3}$           & Agent token coordinates, $[0,73]$        & 4  \\
-    $s^{\mathrm{opp}}_{1..12}$ & Opponent positions across 3 seats   & 12 \\
-    $r$                  & Cowrie roll outcome, $[0,25]$            & 1  \\
-    $b$                  & Bonus-turn flag, $\{0,1\}$               & 1  \\
-    $\mathbf{c}_{0..3}$  & Capture opportunities, $\{0,1\}^4$      & 4  \\
-    $\mathbf{z}_{0..3}$  & Safe-zone landings, $\{0,1\}^4$         & 4  \\
-    $\mathbf{d}_{0..3}$  & Rear threat distances, $[0,64]^4$       & 4  \\
+    $s_{0..3}$                    & Agent token coordinates, $[0,73]$        & 4  \\
+    $s^{\mathrm{opp}}_{1..12}$    & Opponent positions across 3 seats        & 12 \\
+    $r$                           & Cowrie roll outcome, $[0,25]$            & 1  \\
+    $b$                           & Bonus-turn flag, $\{0,1\}$               & 1  \\
+    $\mathbf{c}_{0..3}$           & Capture opportunities, $\{0,1\}^4$      & 4  \\
+    $\mathbf{z}_{0..3}$           & Safe-zone landings, $\{0,1\}^4$         & 4  \\
+    $\mathbf{d}_{0..3}$           & Rear threat distances, $[0,64]^4$       & 4  \\
     \bottomrule
   \end{tabular}
   \end{center}
 
-  \vspace{0.2em}
-  \textbf{Action Space}\\[0.1em]
-  Discrete $a \in \{0, 1, 2, 3\}$ — selects which of the 4 tokens to advance.
-
   \vspace{0.25em}
+  \textbf{Action Space}\\[0.1em]
+  Discrete $a \in \{0, 1, 2, 3\}$ --- selects which of the 4 tokens to advance.
+
+  \vspace{0.3em}
   \textbf{Reward Formulation}
   \[
     \mathcal{R}(s, a, s') = r_{\mathrm{progress}} + r_{\mathrm{event}}
   \]
   \vspace{-0.8em}
   \begin{center}
-  \footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.05}
+  \footnotesize\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.08}
   \begin{tabular}{@{}lrlr@{}}
     \toprule
     \textbf{Term} & \textbf{Value} & \textbf{Term} & \textbf{Value} \\
@@ -209,7 +216,7 @@
   \end{tabular}
   \end{center}
 
-  \vspace{-0.2em}
+  \vspace{-0.1em}
   \begin{itemize}\compresslist\footnotesize
     \item \textbf{Reward Scaling:} Ghai reward ($+30$) is kept below terminal win ($+100$) to encourage multi-token coordination; captures are symmetric ($\pm20$).
     \item \textbf{Action Masking:} Zeroes logits of illegal actions, preventing gradient distortion at the entry bottleneck.
@@ -221,22 +228,30 @@
 %% ============================================================
 \headerbox{3. Empirical Benchmarks \& Findings}{%
   name=error,column=2,row=0,span=1}{%
+
   \textbf{Setup:} Standard PPO vs.\ Maskable PPO, \textbf{2.0M training timesteps}, benchmarked over \textbf{1,000 matches} against 3 rule-compliant heuristic opponents.
 
-  \vspace{0.2em}
-  \textbf{Training Dynamics (Window = 50)}
+  \vspace{0.25em}
+  \textbf{Training Dynamics (Moving Average, Window\,=\,50)}
+
+  % --- reward curve (large, full width) ---
+  \vspace{0.1em}
   \begin{center}
-  \begin{tabular}{@{}c@{\hspace{0.3em}}c@{}}
-    \includegraphics[width=0.48\linewidth]{reward_curve.png} &
-    \includegraphics[width=0.48\linewidth]{length_curve.png} \\
-    {\scriptsize Moving Avg.\ Episode Reward} & {\scriptsize Moving Avg.\ Episode Length} \\
-  \end{tabular}
+    \includegraphics[width=0.95\linewidth]{reward_curve.png}\\[0.2em]
+    {\footnotesize Moving Avg.\ Episode Reward --- Standard PPO vs.\ Maskable PPO.}
   \end{center}
 
-  \vspace{0.1em}
+  % --- length curve (large, full width) ---
+  \vspace{0.15em}
+  \begin{center}
+    \includegraphics[width=0.95\linewidth]{length_curve.png}\\[0.2em]
+    {\footnotesize Moving Avg.\ Episode Length --- longer episodes indicate more competitive play.}
+  \end{center}
+
+  \vspace{0.2em}
   \textbf{Head-to-Head Evaluation (1,000 Matches)}
   \begin{center}
-  \footnotesize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.08}
+  \footnotesize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.10}
   \begin{tabular}{@{}lcc@{}}
     \toprule
     \textbf{Metric} & \textbf{Std.\ PPO} & \textbf{Maskable PPO} \\
@@ -249,11 +264,11 @@
   \end{tabular}
   \end{center}
 
-  \vspace{-0.2em}
+  \vspace{-0.1em}
   \begin{itemize}\compresslist\footnotesize
     \item \textbf{Rule Adherence:} Maskable PPO guarantees 100\% legal moves; Standard PPO commits 11.6\% illegal moves at 2M steps.
     \item \textbf{Episode Dynamics:} Standard PPO ends sooner (53.0 turns) due to invalid-action penalties causing rapid defeat; Maskable PPO sustains competitive play (59.3 turns).
-    \item \textbf{Competitive Dominance:} Maskable PPO reaches \textbf{38.10\%} win rate vs.\ 25.0\% random baseline.
+    \item \textbf{Competitive Dominance:} Maskable PPO achieves \textbf{38.10\%} win rate vs.\ 25.0\% random baseline.
   \end{itemize}
 }
 
@@ -274,21 +289,24 @@
 %% ============================================================
 %% RESEARCH LAB & CODE REPOSITORY (Col 2, below conclusion)
 %% ============================================================
-\headerbox{Research Lab \& Code}{name=lab,column=2,span=1,below=references}{%
+\headerbox{Research Lab \& Code Repository}{name=lab,column=2,span=1,below=references}{%
   \begin{center}
-  \begin{tabular}{@{}c@{\hspace{1.5em}}c@{}}
-    \includegraphics[width=0.26\linewidth]{rbl_logo.png} &
-    \includegraphics[width=0.26\linewidth]{QR_repo.png} \\[0.3em]
-    \parbox{0.32\linewidth}{\centering\footnotesize\textsf{\textbf{Responsible Bot Lab}}\\
-      \texttt{\scriptsize responsiblebotlab.in}} &
-    \parbox{0.32\linewidth}{\centering\footnotesize\textsf{\textbf{GitHub Repository}}\\
-      \texttt{\scriptsize github.com/dipexplorer/\\assamese-games-rl-suite}} \\
-  \end{tabular}
+
+    % --- Lab logo (large) ---
+    \includegraphics[width=0.52\linewidth]{rbl_logo.png}\\[0.3em]
+    {\small\textsf{\textbf{Responsible Bot Lab}}}\\
+    {\texttt{\scriptsize responsiblebotlab.in}}\\[0.6em]
+
+    % --- GitHub QR code (large, scannable) ---
+    \includegraphics[width=0.52\linewidth]{QR_repo.png}\\[0.3em]
+    {\small\textsf{\textbf{Scan to access KoriKhelEnv}}}\\
+    {\texttt{\scriptsize github.com/dipexplorer/assamese-games-rl-suite}}
+
   \end{center}
 }
 
 %% ============================================================
-%% FOOTER BANNER (spans all 3 columns, pinned to bottom)
+%% FOOTER BANNER
 %% ============================================================
 \headerbox{}{
   name=foottext,
