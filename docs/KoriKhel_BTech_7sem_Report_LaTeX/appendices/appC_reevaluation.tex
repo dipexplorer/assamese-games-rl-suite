@@ -1,0 +1,51 @@
+\chapter{Re-evaluation Method and Raw Results}
+\label{app:reeval}
+
+\section{Why and How the Checkpoints Were Re-evaluated}
+The benchmark values on the poster come from single 1{,}000-game runs (Section~\ref{sec:reeval}). To estimate the run-to-run variation and to put the values in context, the two saved checkpoints were evaluated again many times. PyTorch could not be installed in the environment in which this report was prepared, so the evaluation could not use the Stable-Baselines3 \code{predict} function. The checkpoints, however, store the network weights as plain arrays, so the following procedure was used:
+\begin{enumerate}[leftmargin=1.2cm,itemsep=2pt]
+  \item The file \code{policy.pth} inside each checkpoint archive is a zip file with a pickled dictionary of tensors. A small loader (\code{scripts/np\_policy.py}) unpickles it with stand-ins for the tensor classes and rebuilds the weights as NumPy arrays. The number of parameters read in this way, 12{,}613, equals the number computed from the architecture.
+  \item The actor network (30$\to$64$\to$64$\to$4, tanh activations) is evaluated with NumPy in double precision. For Maskable PPO the logits of illegal tokens are replaced by $-10^{9}$ and an action is sampled from the softmax, as in \code{evaluate\_maskable\_ppo.py}. For standard PPO the action with the largest logit is taken, and a uniformly random legal token replaces it if it is illegal, as in \code{evaluate.py}.
+  \item The environment and the opponents are the repository's own code (\code{KoriKhelEnv}, imported unchanged). Only the Gymnasium base-class names are replaced by a minimal stand-in, because Gymnasium was not installed either; this does not change the game logic.
+  \item Each run uses its own random seed (101--130) for the action sampling and the dice.
+\end{enumerate}
+The reference baselines use the same environment with a seat-0 policy that is either a uniformly random legal token or the opponents' heuristic (\code{scripts/baselines.py}; seeds 11--14, 10{,}000 games each).
+
+\section{Validation of the Re-implementation}
+The re-implementation was checked in three ways. (i)~The parameter count agrees with the architecture. (ii)~The first test run (seed~1, 1{,}000 games) gave, for standard PPO, a win rate of 28.5\%, a rule adherence of 88.6\%, an average length of 54.5 and an average reward of 88.5, and for Maskable PPO a win rate of 33.1\%, a length of 59.5 and a reward of 99.5 with 100\% adherence. These agree with the values recorded in the repository history (standard PPO: win 28.7--28.9\%, adherence 88.0--88.4\%, length 53.0--54.4; Maskable PPO: win 33.5--38.1\%, length 59.3--59.6). (iii)~The re-measured average evaluation reward of Maskable PPO (\ReMaskReward) is close to the mean training-episode reward in the retained log (107.7). What was \emph{not} done is a comparison with the original PyTorch policy action by action; differences in floating-point precision and in the random-number generators mean that individual games cannot be matched, only their statistics. All the scripts are included in the \code{scripts/} folder so that the check can be repeated with PyTorch if available.
+
+\section{Statistics}
+The 95\% confidence interval of a pooled win rate $\hat p$ over $n$ games is $1.96\sqrt{\hat p(1-\hat p)/n}$. The difference between two win rates is tested with the standard error
+\[
+  \mathrm{SE}=\sqrt{\frac{\hat p_1(1-\hat p_1)}{n_1}+\frac{\hat p_2(1-\hat p_2)}{n_2}}.
+\]
+For the Maskable PPO and random-legal agents this gives a difference of $\DiffMaskRandPP$ points with a standard error of $\DiffMaskRandSE$.
+
+\section{Raw Results}
+\begin{longtable}{@{}rrrrrrrr@{}}
+\caption{Re-evaluation runs of 1{,}000 games each (\emph{re-measured}): win rate (\%), average reward and average episode length for Maskable PPO; win rate, rule adherence (\%), reward and length for standard PPO.}\label{tab:rawruns}\\
+\toprule
+ & \multicolumn{3}{c}{\textbf{Maskable PPO}} & \multicolumn{4}{c}{\textbf{Standard PPO}}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+\textbf{Seed} & Win & Reward & Length & Win & Adher. & Reward & Length\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Seed} & Win & Reward & Length & Win & Adher. & Reward & Length\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\input{config/runs_table}
+\end{longtable}
+
+\begin{longtable}{@{}lrrrrr@{}}
+\caption{Reference-baseline runs (\emph{re-measured}).}\label{tab:rawbase}\\
+\toprule
+\textbf{Policy of seat 0} & \textbf{Seed} & \textbf{Games} & \textbf{Win (\%)} & \textbf{Length} & \textbf{Reward}\\
+\midrule
+\endfirsthead
+\bottomrule
+\endlastfoot
+\input{config/baseline_table}
+\end{longtable}

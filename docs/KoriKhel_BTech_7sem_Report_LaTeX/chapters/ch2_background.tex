@@ -1,0 +1,57 @@
+\chapter{Background and Review of Literature}
+\label{ch:background}
+
+This chapter summarises the core reinforcement learning concepts used in the project, compares penalty-based and masked handling of illegal actions, notes related work on traditional games, and lists the software tools used.
+
+\section{Reinforcement Learning and Markov Decision Processes}
+Reinforcement learning studies agents that learn to make decisions by interacting with an environment and receiving scalar rewards. The interaction is formulated as a Markov decision process (MDP) defined by $(\mathcal{S},\mathcal{A},P,R,\gamma)$: states $\mathcal{S}$, actions $\mathcal{A}$, transition probabilities $P(s'\mid s,a)$, rewards $R(s,a,s')$, and a discount factor $\gamma\in[0,1]$. At step $t$, the agent observes $s_t$, selects $a_t$ using policy $\pi(a\mid s)$, receives reward $r_t$, and transitions to $s_{t+1}$. The goal is to maximise expected discounted return:
+\begin{equation}
+  J(\pi)=\mathbb{E}_{\pi}\!\left[\sum_{t=0}^{T}\gamma^{t}\,r_t\right].
+  \label{eq:return}
+\end{equation}
+In a four-player board game, opponent moves also influence transitions. Treating the three scripted opponents as part of the environment dynamics reduces the game to a single-agent MDP from seat~0's perspective.
+
+\section{Proximal Policy Optimization (PPO)}
+In actor--critic policy-gradient methods, an actor network $\pi_\theta(a\mid s)$ selects actions while a critic network estimates state values $V(s)$ to compute advantage estimates $\hat{A}_t$ (via Generalised Advantage Estimation with factor $\lambda\in[0,1]$). Proximal Policy Optimization (PPO) \citep{schulman2017ppo} stabilises updates by clipping the probability ratio $\rho_t(\theta)=\pi_\theta(a_t\mid s_t)/\pi_{\theta_\text{old}}(a_t\mid s_t)$ within $[1-\epsilon,1+\epsilon]$:
+\begin{equation}
+  L^{\text{CLIP}}(\theta)=\mathbb{E}_t\!\left[\min\!\Big(\rho_t(\theta)\hat{A}_t,\ \operatorname{clip}\big(\rho_t(\theta),1-\epsilon,1+\epsilon\big)\hat{A}_t\Big)\right].
+  \label{eq:ppo}
+\end{equation}
+The combined loss balances clipped policy improvement, value-function accuracy, and an entropy bonus to maintain exploration during training.
+
+\section{Invalid Actions: Penalties versus Masking}
+When legal actions $\mathcal{A}(s)\subseteq\mathcal{A}$ vary by state, an unmasked network assigns probability to illegal moves. Two standard remedies exist \citep{huang2022masking}:
+\begin{itemize}[leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Negative Penalty.} Illegal moves leave the state unchanged and return a penalty (here $-2$). The agent must learn legality by trial and error, wasting interaction steps and introducing noisy gradients.
+  \item \textbf{Invalid-Action Masking.} The environment outputs a boolean mask over $\mathcal{A}$, and illegal logits $z_a$ are replaced with a large negative constant before softmax:
+  \begin{equation}
+    \pi_\theta(a\mid s)=\frac{\exp(z_a)}{\sum_{a'\in\mathcal{A}(s)}\exp(z_{a'})}\quad\text{for }a\in\mathcal{A}(s),\qquad \pi_\theta(a\mid s)=0\ \text{otherwise.}
+  \end{equation}
+\end{itemize}
+Huang and Onta\~{n}\'{o}n \citep{huang2022masking} showed that invalid-action masking produces valid policy gradients and scales cleanly when invalid actions are frequent. In Kori Khel, tokens trapped at Base can only enter on a \emph{Jagowa} ($6/64\approx 9.4\%$), making action masking directly applicable.
+
+\section{Related Work on Traditional Games}
+Standard RL frameworks such as Gymnasium \citep{towers2024gymnasium} and Stable-Baselines3 \citep{raffin2021sb3} make environment development modular, yet traditional Indian games remain underrepresented in open-source benchmarks. Within our own research group at Gauhati University, Nath and Bhattacharyya \citep{nath2025vlm} evaluated vision-language models across six traditional games for culturally sensitive question answering. Building directly on that motivation for computational preservation, this project provides the first open-source Gymnasium RL environment for an indigenous Assamese board game. Unlike Ludo or Pachisi with uniform dice, Kori Khel's binomial cowrie throws (Section~\ref{sec:roll}) create distinct probabilities and risk-reward trade-offs.
+
+\section{Software Tools}
+\label{sec:tools}
+The project is implemented in Python using standard open-source libraries whose versions were recorded in the saved model metadata (Table~\ref{tab:tools}). Gymnasium \citep{towers2024gymnasium} provides the standard \code{reset()} and \code{step()} environment interface, while Stable-Baselines3 \citep{raffin2021sb3} and SB3-Contrib \citep{sb3contrib} provide the \code{PPO} and \code{MaskablePPO} implementations.
+
+\begin{table}[H]
+\centering
+\caption{Software libraries used in the project.}
+\label{tab:tools}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Tool} & \textbf{Version} & \textbf{Role in the project}\\
+\midrule
+Python & 3.12.3 & Core implementation language (requires $\ge$3.10).\\
+Gymnasium \citep{towers2024gymnasium} & 1.3.0 & Standard environment API (\code{reset}, \code{step}, spaces).\\
+Stable-Baselines3 \citep{raffin2021sb3} & 2.9.0 & Standard \code{PPO} implementation and \code{Monitor} logging.\\
+SB3-Contrib \citep{sb3contrib} & (contrib) & \code{MaskablePPO} and \code{ActionMasker} wrapper.\\
+PyTorch & 2.13.0 (CPU) & Neural-network backend (CPU training).\\
+NumPy, Pandas, Matplotlib & ($\ge$1.24, $\ge$1.4, $\ge$3.5) & Sampling, vector operations, log parsing, and plotting.\\
+Flask & ($\ge$2.0) & Web server for the interactive board visualiser.\\
+\bottomrule
+\end{tabularx}
+\end{table}

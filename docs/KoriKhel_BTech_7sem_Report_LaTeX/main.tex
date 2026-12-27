@@ -1,0 +1,40 @@
+%  B.Tech. 7th Semester Project Report -- Department of Information Technology, Gauhati University
+%  Build:  pdflatex main && bibtex main && pdflatex main && pdflatex main     (or: latexmk -pdf main)
+\documentclass[12pt,a4paper]{report}
+\input{preamble}
+\hypersetup{pdftitle={\ProjectTitle},pdfauthor={\StudentOne}}
+\renewcommand{\contentsname}{Table of Contents}
+\renewcommand{\bibname}{References}
+
+\begin{document}
+% ------------------------------ front matter ------------------------------
+\hypersetup{pageanchor=false}
+\input{frontmatter/titlepage}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}\setcounter{page}{1}
+\input{frontmatter/letterhead}
+\input{frontmatter/declaration}
+\input{frontmatter/certificate}
+\input{frontmatter/plagiarism}
+\input{frontmatter/acknowledgements}\clearpage
+\input{frontmatter/abstract}\clearpage
+{\tocspacing\tableofcontents\clearpage}
+
+% ------------------------------ main chapters ------------------------------
+\pagenumbering{arabic}\setcounter{page}{1}
+\input{chapters/ch1_introduction}
+\input{chapters/ch2_background}
+\input{chapters/ch3_methodology}
+\input{chapters/ch4_implementation}
+\input{chapters/ch5_results}
+\input{chapters/ch6_conclusion}
+
+% ------------------------------ references ------------------------------
+\clearpage
+\addcontentsline{toc}{chapter}{REFERENCES}
+{\setstretch{1.2}\bibliographystyle{unsrtnat}\bibliography{references}}
+
+% ------------------------------ appendices ------------------------------
+\appendix
+\input{appendices/appA_repository}
+\end{document}

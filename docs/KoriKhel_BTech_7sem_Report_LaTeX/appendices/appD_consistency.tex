@@ -1,0 +1,38 @@
+\chapter{Consistency Log: Documentation versus Implementation}
+\label{app:consistency}
+
+While the report was being prepared, the project documents (README, rulebook, extended abstract, poster, roadmap) were compared with the code. Table~\ref{tab:consistency} lists the differences that were found, and says how each one was treated in this report. The purpose of the log is to make the next revision of the project documents straightforward; it does not imply that any particular version is wrong, since the documents were written at different times while the environment was changing.
+
+{\footnotesize\setstretch{1.05}
+\begin{longtable}{@{}p{0.6cm}p{2.3cm}p{3.9cm}p{3.4cm}p{2.7cm}@{}}
+\caption{Differences between project documents and the implementation.}\label{tab:consistency}\\
+\toprule
+\textbf{No.} & \textbf{Topic} & \textbf{Documents say} & \textbf{Code does} & \textbf{In this report}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{No.} & \textbf{Topic} & \textbf{Documents say} & \textbf{Code does} & \textbf{In this report}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1 & Reward terms & Poster/abstract: progress, capture $\pm20$, finish $+30$, win/loss $\pm100$, illegal $-2$. & Also a home-stretch bonus ($+0.5$ per cell), a safe-landing bonus ($+5$) and a threat penalty $-6/d$. & Table~\ref{tab:reward} lists the implemented terms.\\
+2 & Three-blow rule & Poster/abstract: three consecutive bonus throws void the turn. & Only in the web visualiser, not in the engine or environment. & Results are for the game without the rule.\\
+3 & Step values & Rulebook: 2 and 4 face-down shells give 2 and 4 steps. & Engine and abstract: 2 face-down gives 4 steps, 4 face-down gives 2. & Engine values (Table~\ref{tab:roll}).\\
+4 & Safe cells & Rulebook: third and eighth rows. Visualiser comment/image: 12 marks. & Eight cells $\{5,\allowbreak 12,\allowbreak 21,\allowbreak 28,\allowbreak 37,\allowbreak 44,\allowbreak 53,\allowbreak 60\}$. & Eight cells (engine, abstract).\\
+5 & Finish cell name & Engine, rulebook: Paka. Poster, abstract, visualiser: Ghai (abstract and visualiser also: Pokoa). & Position 73. & Called Ghai/Paka.\\
+6 & Throw names & Rulebook: Pachi (5 down), ``Full Marks'' (6 down). Abstract: Pochi. & Names appear only in comments. & Pochi, as in the abstract.\\
+7 & Capture rule & Rulebook: landing exactly on an opponent's token captures it. & A pair of tokens of one player on a cell blocks capture; one capture per move. & Described in Section~\ref{sec:rulevariants}.\\
+8 & Observation frame & Environment README: ``absolute positions''. & Each owner's local frame (0--73). & Local frame stated (Table~\ref{tab:obs}).\\
+9 & Win-rate headline & README, poster: 38.10\%. ROADMAP: 36.20\%. Committed result file: 33.50\%. & Each evaluation run gives a different sample. & Chapter~\ref{ch:results}.\\
+10 & Random baseline & Poster/abstract: ``25.0\% random baseline''. & Random-legal agent wins about 37.6\% in this environment. & Section~\ref{sec:baselines}.\\
+11 & Standard PPO steps & \code{agents/README}, \code{training/README}: 1.0M steps. & Script and checkpoint: 2M steps. & 2{,}000{,}000 steps.\\
+12 & Evaluation protocol & Abstract: same benchmark for both agents. & Deterministic with random fallback (standard PPO) versus stochastic masked sampling (Maskable PPO). & Section~\ref{sec:evalproto}.\\
+13 & Episode length & Poster: ``turns''. & Number of agent decisions (calls to \code{step}). & ``Agent decisions''.\\
+14 & Length comparison & README note: Maskable PPO ``completes games faster''. & Maskable PPO: 59.3 against 53.0 (longer). & Reported as measured.\\
+15 & Reason for shorter games & Poster: standard PPO finishes sooner ``from invalid-action penalties''. & Illegal choices are replaced before reaching the environment, so no penalty steps occur in the evaluation. & Not verified; not repeated.\\
+16 & Environment identifier & README: \code{KoriKhelEnv-v0}. & No \code{gymnasium.register} call; the class is used directly. & Class name used.\\
+17 & Dependencies & \code{pyproject.toml}: seven packages. \code{requirements.txt}: four. & -- & \code{pyproject.toml} taken as complete.\\
+18 & Benchmark plot & -- & The bar chart is drawn from constants typed into the script, not from the result files. & Noted in Figure~\ref{fig:pubbars}.\\
+19 & Standard PPO logs & README (training): logs folder listed. & Excluded by \code{.gitignore}; not in the repository. & Section~\ref{sec:training}.\\
+\end{longtable}}

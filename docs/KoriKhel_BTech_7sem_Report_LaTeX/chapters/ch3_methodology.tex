@@ -1,0 +1,316 @@
+\chapter{Methodology and System Architecture}
+\label{ch:method}
+
+This chapter describes the approach taken in the project. It starts with the overall architecture of the software suite, then describes the game of Kori Khel, its abstraction as a Markov decision process, the opponent model, and finally the experimental design.
+
+\section{System Architecture}
+The suite is organised so that each layer has one responsibility and depends only on the layer below it (Figure~\ref{fig:arch}). The \emph{game engine} knows only the rules of the game and has no dependency on any learning library. The \emph{Gymnasium environment} adapts the engine to the standard RL interface, supplies the observation, the action mask, the reward and the scripted opponents. The \emph{training} scripts use the environment to produce model checkpoints. The \emph{evaluation} scripts and the \emph{visualiser} use the same environment and checkpoints to measure and to show the behaviour of the agents.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\textwidth,center}
+\linespread{1}\selectfont
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\small,minimum height=1.05cm,text width=3.3cm,fill=blue!6},
+  data/.style={draw,rounded corners=2pt,align=center,font=\small,minimum height=0.9cm,text width=3.0cm,fill=orange!10},
+  arr/.style={-{Stealth[length=2.2mm]},thick}]
+  \node[box] (eng) {\textbf{Game engine}\\\code{game_engines/}\\rules, dice, captures};
+  \node[box,right=1.0cm of eng] (env) {\textbf{Gymnasium environment}\\\code{environments/}\\observation, mask, reward, opponents};
+  \node[box,below=1.2cm of env] (tr) {\textbf{Training}\\\code{training/}\\PPO and Maskable PPO};
+  \node[data,left=1.0cm of tr] (ck) {\textbf{Checkpoints}\\\code{agents/*.zip}\\and training logs};
+  \node[box,below=1.2cm of ck] (ev) {\textbf{Evaluation}\\\code{evaluation/}\\1{,}000-game benchmark, plots};
+  \node[box,below=1.2cm of tr] (vz) {\textbf{Visualiser}\\\code{visualization/}\\Flask server, web board};
+  \draw[arr] (eng) -- (env);
+  \draw[arr] (env) -- (tr);
+  \draw[arr] (tr) -- (ck);
+  \draw[arr] (ck) -- (ev);
+  \draw[arr] (ck.south east) -- (vz.north west);
+  \draw[arr,dashed] (env.west) -- ++(-0.5,0) |- (ev.west);
+  \draw[arr,dashed] (env.east) -- ++(0.6,0) |- (vz.east);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Architecture of the software suite. Solid arrows show the flow of artefacts, dashed arrows show that evaluation and visualisation also call the environment directly.}
+\label{fig:arch}
+\end{figure}
+
+\section{The Game of Kori Khel}
+\subsection{Players, tokens and board}
+Kori Khel is played by four players. Each player has four tokens (\emph{goti}). The board is cross-shaped (Figure~\ref{fig:board}): a central square and four arms, each arm consisting of three columns of eight cells. A token starts outside the board (at the \emph{base}), travels along the outer cells of the arms in a fixed direction, enters a private corridor, and finishes at the centre. The first player to bring all four tokens to the finish wins.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/kori_board_photo.jpg}
+\caption{A physical Kori Khel board with wooden tokens and cowrie shells.}
+\label{fig:board}
+\end{figure}
+
+\subsection{The cowrie throw}
+\label{sec:roll}
+Instead of a die, a player throws six cowrie shells (\emph{kori}). The number $K$ of shells that land face down determines the result of the throw. Assuming each shell is fair and independent, $K\sim\mathrm{Binomial}(6,0.5)$, so
+\begin{equation}
+  \PP(K=k)=\binom{6}{k}\left(\tfrac12\right)^{6}=\frac{1}{64}\binom{6}{k},\qquad k=0,\dots,6.
+\end{equation}
+The mapping from $K$ to the number of steps, and whether the throw grants a bonus throw, is shown in Table~\ref{tab:roll}. The mapping is implemented in the function \code{roll_kori} of the game engine and matches the published specification.
+
+\begin{table}[H]
+\centering
+\caption{Throw outcomes as implemented in the engine. Probabilities are computed analytically from the binomial model.}
+\label{tab:roll}
+\begin{tabular}{@{}cllccc@{}}
+\toprule
+\textbf{$K$ (face down)} & \textbf{Open / closed} & \textbf{Name} & \textbf{Steps} & \textbf{Bonus throw} & \textbf{Probability}\\
+\midrule
+0 & 6 / 0 & Mudra  & 12 & yes & $1/64=1.56\%$\\
+1 & 5 / 1 & Jagowa & 10 & yes & $6/64=9.38\%$\\
+2 & 4 / 2 & --     & 4  & no  & $15/64=23.44\%$\\
+3 & 3 / 3 & --     & 3  & no  & $20/64=31.25\%$\\
+4 & 2 / 4 & --     & 2  & no  & $15/64=23.44\%$\\
+5 & 1 / 5 & Pochi  & 25 & yes & $6/64=9.38\%$\\
+6 & 0 / 6 & --     & 6  & no  & $1/64=1.56\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Several useful quantities follow directly from this table:
+\begin{itemize}[leftmargin=1.2cm,itemsep=1pt]
+  \item the expected number of steps per throw is $(12+60+60+60+30+150+6)/64=378/64\approx5.91$;
+  \item a bonus throw (Mudra, Jagowa or Pochi) occurs with probability $13/64\approx20.3\%$, and three bonus throws in a row with probability $(13/64)^3\approx0.84\%$;
+  \item the Jagowa, which is required to release a token from the base, occurs with probability $6/64=9.375\%$; the expected number of throws until the first Jagowa is therefore $64/6\approx10.7$.
+\end{itemize}
+The shape of the distribution is shown in Figure~\ref{fig:roll}. The largest step values (25 and 12) have low probabilities, while the most likely throw ($K=3$) moves a token by only three cells.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/roll_distribution.png}
+\caption{Probability and step value of each six-cowrie throw outcome.}
+\label{fig:roll}
+\end{figure}
+
+\subsection{Rules implemented in the engine}
+The following rules are implemented in the engine that is used for training and evaluation.
+\begin{enumerate}[leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Entry.} A token at the base (position 0) can move only on a Jagowa (10 steps). It then enters the board at position 1 (it does not advance 10 cells).
+  \item \textbf{Token choice.} After a throw, the player chooses one token that is on the board (position $1$ to $72$) to advance by the thrown number of steps; if the throw is a Jagowa, a base token may be chosen instead. If no token can move, the turn passes.
+  \item \textbf{Overshoot.} A token that would pass the finish cell is placed on the finish cell (position 73). Capping overshoot avoids deadlocks in which a player cannot move any token near the end of a match.
+  \item \textbf{Bonus throws.} After a Mudra, Jagowa or Pochi the same player throws again.
+  \item \textbf{Capture (\emph{khua}).} A token that lands on a cell of the shared track that is not a safe cell sends a single opposing token on that cell back to its base. If the opponent has two or more tokens on the cell (a \emph{blocking pair}), no capture takes place for that opponent. At most one capture happens per move.
+  \item \textbf{Safe cells.} Eight cells of the shared track are safe: tokens on them cannot be captured.
+  \item \textbf{Winning.} A player wins when all four of their tokens are on the finish cell.
+\end{enumerate}
+
+\subsection{Rule variants and scope in the RL engine}
+\label{sec:rulevariants}
+Two implementation notes should be clarified regarding rule variants:
+\begin{itemize}[leftmargin=1.2cm,itemsep=2pt]
+  \item The \emph{three-blow rule} (where three consecutive bonus throws occur with probability $(13/64)^3 \approx 0.84\%$) is handled in the interactive Flask visualiser (\code{visualization/gui_server.py}) by terminating further bonus rolls once three consecutive bonus turns occur, whereas the RL training engine allows unrestricted bonus chains while focusing on core movement, safe zones, and captures. Incorporating the three-blow rule directly into the RL engine is planned for future work.
+  \item While oral-tradition variants exist across Assam, the engine's Binomial step table (Table~\ref{tab:roll}) and eight outer-track safe cells are treated as the canonical benchmark specification throughout this work.
+\end{itemize}
+
+\section{Abstraction of the Board as a 73-State Track}
+\label{sec:abstraction}
+To make the game tractable for learning, the two-dimensional board is abstracted into a one-dimensional sequence of positions for each token. The position $s\in\{0,\dots,73\}$ of a token is defined as follows (Figure~\ref{fig:statemap}):
+\begin{itemize}[leftmargin=1.2cm,itemsep=1pt]
+  \item $s=0$: the base (off the board);
+  \item $s\in[1,64]$: the shared outer track of 64 cells, which all four players traverse in the same (anticlockwise) direction;
+  \item $s\in[65,72]$: the private home corridor of eight cells, which opponents cannot enter;
+  \item $s=73$: the finish cell, called \emph{Ghai} in the poster and abstract and \emph{Paka} in the engine and rulebook.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\textwidth,center}
+\linespread{1}\selectfont
+\begin{tikzpicture}[
+  node distance=1.35cm,
+  region/.style={draw,rounded corners=3pt,align=center,font=\small,minimum height=1.65cm,inner sep=6pt,line width=0.8pt},
+  arr/.style={-{Stealth[length=2.4mm]},thick,draw=black!75}]
+  \node[region,fill=red!8,draw=red!60!black,text width=2.5cm] (base)
+    {\textbf{Base}\\State $s = 0$\\{\footnotesize (Trapped tokens)}};
+  \node[region,fill=blue!8,draw=blue!60!black,right=of base,text width=3.8cm] (track)
+    {\textbf{Shared Outer Track}\\States $s \in [1, 64]$\\{\footnotesize 8 Safe Cells $\cdot$ Captures (\emph{Khua})}};
+  \node[region,fill=green!8,draw=green!50!black,right=of track,text width=2.7cm] (home)
+    {\textbf{Home Corridor}\\States $s \in [65, 72]$\\{\footnotesize Safe private lane}};
+  \node[region,fill=yellow!18,draw=orange!70!black,right=of home,text width=2.0cm] (ghai)
+    {\textbf{Ghai}\\State $s = 73$\\{\footnotesize Goal cell}};
+  \draw[arr] (base) -- node[above,font=\scriptsize\bfseries,align=center,yshift=2pt]{Jagowa\\($r=10$)} (track);
+  \draw[arr] (track) -- node[above,font=\scriptsize\bfseries,align=center,yshift=2pt]{Complete\\lap} (home);
+  \draw[arr] (home) -- node[above,font=\scriptsize\bfseries,align=center,yshift=2pt]{Reach\\$s \ge 73$} (ghai);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{The 73-state 1D track abstraction: base ($s=0$), shared outer track ($[1,64]$), private home corridor ($[65,72]$), and finish cell Ghai ($s=73$).}
+\label{fig:statemap}
+\end{figure}
+
+Because each player has the same local track but starts at a different part of the board, positions on the shared track must be converted to a global cell index $g\in[1,64]$ before collisions can be detected. For player $i\in\{0,1,2,3\}$ and local position $s\in[1,64]$, the engine uses
+\begin{equation}
+  g(i,s)=\big((s-1)+16\,i\big)\bmod 64\;+\;1 .
+  \label{eq:global}
+\end{equation}
+The four players therefore enter the shared track at the global cells $1,17,33$ and $49$. The eight safe cells are the global cells
+\begin{equation}
+  \mathcal{G}_{\text{safe}}=\{5,12,21,28,37,44,53,60\},
+\end{equation}
+that is, cells 5 and 12 of each 16-cell arm segment. Positions $s\ge65$ are not on the shared track and cannot be captured. Figure~\ref{fig:ring} shows the global track.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\textwidth,center}
+\linespread{1}\selectfont
+\begin{tikzpicture}[scale=1.0]
+  \def\R{3.0}
+  \foreach \n in {1,...,64}{
+    \pgfmathsetmacro{\a}{270+(\n-1)*5.625}
+    \node[circle,fill=gray!45,inner sep=1.1pt] at (\a:\R) {};
+  }
+  \foreach \n in {5,12,21,28,37,44,53,60}{
+    \pgfmathsetmacro{\a}{270+(\n-1)*5.625}
+    \node[draw,circle,fill=yellow!70!orange,inner sep=2.1pt,line width=0.5pt] at (\a:\R) {};
+    \node[font=\scriptsize] at (\a:{\R+0.38}) {\n};
+  }
+  \foreach \n/\p/\c/\anc in {1/0/blue!70/north,17/1/red!70/west,33/2/green!50!black/south,49/3/orange!85!black/east}{
+    \pgfmathsetmacro{\a}{270+(\n-1)*5.625}
+    \node[draw,rectangle,fill=\c,inner sep=2.4pt] at (\a:\R) {};
+    \node[font=\scriptsize\bfseries,text=\c,anchor=\anc,inner sep=3pt] at (\a:{\R+0.4}) {Player \p\ enters (cell \n)};
+  }
+  \draw[-{Stealth[length=2mm]},thick,gray] (290:{\R-0.55}) arc (290:340:{\R-0.55});
+  \node[align=center,font=\small] at (0,0) {Shared track\\64 cells\\direction: anticlockwise};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{The 64-cell shared track in global coordinates. Circles with a yellow fill mark the eight safe cells; squares mark the cell at which each player's token enters the track after a Jagowa. After local position 64 a token leaves the shared track for its private corridor.}
+\label{fig:ring}
+\end{figure}
+
+\section{Formulation as a Markov Decision Process}
+The agent always plays as player~0 and moves first. The three opponents are scripted (Section~\ref{sec:opp}) and are part of the environment dynamics, so the learning problem is a single-agent MDP.
+
+\subsection{State and observation}
+The complete state consists of the 16 token positions, the current throw, and whether that throw carries a bonus. The agent receives a 30-component integer observation vector $\mathbf{o}\in\mathbb{Z}^{30}$ (Table~\ref{tab:obs}). The first 18 components describe the complete state. The remaining 12 are engineered \emph{tactical features} that are functions of the first 18 and are provided to make useful information explicit: whether moving each token would capture an opponent, whether it would land on a safe cell, and how close the nearest opponent token behind it is.
+
+\begin{table}[H]
+\centering
+\caption{The 30-component observation vector (indices as defined in \texttt{OBS\_INDEX} of the environment).}
+\label{tab:obs}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Index} & \textbf{Feature} & \textbf{Range} & \textbf{Meaning}\\
+\midrule
+0--3   & agent token positions    & $[0,73]$ & Positions of the agent's four tokens in its own local frame.\\
+4--15  & opponent token positions & $[0,73]$ & Positions of the 12 opponent tokens, each in its owner's local frame.\\
+16     & current throw            & $[0,25]$ & Step value of the current throw.\\
+17     & bonus flag               & $\{0,1\}$ & 1 if the current throw gives another throw.\\
+18--21 & capture flags            & $\{0,1\}$ & 1 if moving token $j$ would capture an opponent token.\\
+22--25 & safe-landing flags       & $\{0,1\}$ & 1 if moving token $j$ would land on a safe cell.\\
+26--29 & threat distances         & $[0,64]$ & Steps by which the nearest opponent token on the shared track is behind token $j$ (64 if none or if the token is not on the shared track).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+An important detail is that the position features are given in each token owner's \emph{local} frame, not in global coordinates. The agent therefore has to infer the relation between its own tokens and the opponents' tokens through the 16-cell offsets of Equation~\eqref{eq:global}. The capture, safe-landing and threat features supply this relation directly in global terms.
+
+\subsection{Actions and the action mask}
+The action space is $\mathcal{A}=\{0,1,2,3\}$, the index of the token to advance. For a throw $r$, token $j$ at position $p_j$ is a legal choice if and only if
+\begin{equation}
+  (p_j=0\ \wedge\ r=10)\ \ \vee\ \ (0<p_j<73),
+\end{equation}
+and the environment exposes this as a Boolean mask of length four. In the decision states that the agent sees, at least one action is legal, because turns without a legal move are skipped automatically (the only exception is the very first throw after a reset, which \code{step} handles by passing the turn).
+
+\subsection{Transitions}
+One environment step proceeds as follows (Figure~\ref{fig:flow}). The agent's chosen token is moved and any capture is resolved. If the throw carried a bonus and the game is not over, the agent throws again and the step ends. Otherwise the three opponents play in turn until the turn returns to the agent; an opponent with a bonus throw plays again. A new throw is generated for the agent, and agent turns without any legal move are skipped (the opponents play on) until a decision state is reached or the game ends. The game ends when any player has all four tokens on the finish cell. There is no step limit, so the environment never truncates an episode.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\textwidth,center}
+\linespread{1}\selectfont
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.7cm,
+  st/.style={draw,rounded corners=2pt,align=center,font=\small,minimum height=0.85cm,text width=3.6cm,fill=blue!6},
+  dc/.style={draw,diamond,aspect=2.3,align=center,font=\footnotesize,inner sep=1pt,fill=orange!12},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+  \node[st] (a) {Agent chooses token $a$};
+  \node[dc,below=of a] (v) {$a$ legal?};
+  \node[st,text width=2.6cm] (inv) at ($(v)+(4.9,0)$) {reward $-2$,\\state unchanged};
+  \node[st,below=of v] (m) {Move token, resolve capture, compute reward};
+  \node[dc,below=of m] (b) {bonus throw and\\game not won?};
+  \node[st,text width=2.6cm] (t) at ($(b)+(4.9,0)$) {Agent throws again};
+  \node[st,below=of b] (o) {Opponents 1, 2, 3 play (heuristic policy)};
+  \node[st,below=of o] (n) {Penalty $-20$ per captured token; $-100$ if an opponent wins};
+  \node[dc,below=of n] (s) {agent has a\\legal move?};
+  \node[st,text width=2.6cm] (sk) at ($(s)+(4.9,0)$) {skip: opponents play again};
+  \node[st,below=of s] (r) {Return observation, reward, terminated};
+  \draw[arr] (a) -- (v);
+  \draw[arr] (v) -- node[above,font=\scriptsize]{no} (inv);
+  \draw[arr] (v) -- node[left,font=\scriptsize]{yes} (m);
+  \draw[arr] (m) -- (b);
+  \draw[arr] (b) -- node[above,font=\scriptsize]{yes} (t);
+  \draw[arr] (b) -- node[left,font=\scriptsize]{no} (o);
+  \draw[arr] (o) -- (n);
+  \draw[arr] (n) -- (s);
+  \draw[arr] (s) -- node[above,font=\scriptsize]{no} (sk);
+  \draw[arr] (sk.north) -- ++(0,0.85) -| ($(o.east)+(0.9,0)$) -- (o.east);
+  \draw[arr] (s) -- node[left,font=\scriptsize]{yes} (r);
+  \draw[arr] (inv.east) -- ++(0.9,0) |- ($(r.east)+(0,0.12)$);
+  \draw[arr] (t.east) -- ++(0.5,0) |- ($(r.east)+(0,-0.12)$);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Flow of one environment step. The invalid-action branch can occur only for the unmasked agent.}
+\label{fig:flow}
+\end{figure}
+
+\subsection{Reward function}
+\label{sec:reward}
+The reward is the sum of the terms in Table~\ref{tab:reward}, which lists the full reward function implemented in \code{KoriKhelEnv.step} (combining the core progress and terminal terms with fine-grained home-stretch and safety shaping). Using $s$ and $s'$ for the position of the moved token before and after the move and $d$ for its threat distance before the move, the per-move reward is
+\begin{multline}
+  R=0.1\,(s'-s)+0.5\,\max(0,\,s'-\max(64,s))\,[s'\ge65]+20\,\mathbb{1}_{\text{capture}}+5\,\mathbb{1}_{\text{safe}}\\
+  -\tfrac{6}{\max(1,d)}\,\mathbb{1}_{\text{leave safe, }d\le6}+30\,\mathbb{1}_{\text{finish}}+100\,\mathbb{1}_{\text{win}},
+\end{multline}
+and the penalties $-20$ per captured agent token, $-100$ for a loss and $-2$ for an illegal action are added when the corresponding event occurs.
+
+\begin{table}[H]
+\centering
+\caption{Reward terms as implemented.}
+\label{tab:reward}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Term} & \textbf{Value} & \textbf{Condition}\\
+\midrule
+Progress & $+0.1\times(s'-s)$ & Every legal move.\\
+Home-stretch bonus & $+0.5$ per cell & Cells advanced inside the corridor ($s'\ge65$).\\
+Capture & $+20$ & The move captures an opponent token.\\
+Captured & $-20$ & For each agent token sent to base during the opponents' turns.\\
+Safe landing & $+5$ & The destination is one of the eight safe cells.\\
+Leaving safety under threat & $-6/\max(1,d)$ & Token leaves a safe cell with an opponent $d\le6$ cells behind, stays on the shared track ($s'\le64$), and does not land on a safe cell or capture.\\
+Token reaches finish & $+30$ & A token arrives at position 73.\\
+Win & $+100$ & All four tokens at position 73.\\
+Loss & $-100$ & An opponent wins.\\
+Illegal action & $-2$ & Action not legal; state unchanged (unmasked agent only).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The main reward magnitudes follow a clear hierarchy: the intermediate finish reward ($+30$) is kept below the terminal win reward ($+100$) so completing all four tokens matters more than finishing a single token, captures are symmetric ($\pm 20$), and per-step progress ($+0.1$) is an order of magnitude smaller. The fine-grained terms of Table~\ref{tab:reward} (home-stretch bonus, safe landing, and leaving-safety threat penalty) provide denser tactical guidance.
+
+\section{Opponent Model}
+\label{sec:opp}
+The three opponents use the same fixed priority rule. Given the legal tokens for the current throw:
+\begin{enumerate}[leftmargin=1.2cm,itemsep=1pt]
+  \item if some legal move captures an opponent token, take it (the first such token is chosen);
+  \item otherwise, if some legal move lands on a safe cell, take it;
+  \item otherwise, advance the token that is furthest along its track.
+\end{enumerate}
+The heuristic is aggressive and deterministic aside from dice stochasticity, giving the learning agent a consistent rule-compliant opponent to play against.
+
+\section{Experimental Design}
+\label{sec:design}
+Two PPO agents are trained in this environment with the same network architecture, the same number of environment steps (2{,}000{,}000) and the same reward function, and they differ in how they handle illegal actions:
+\begin{enumerate}[leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Standard PPO} sees all four actions as selectable. An illegal choice is penalised with $-2$ and leaves the state unchanged.
+  \item \textbf{Maskable PPO} receives the action mask at every step, so illegal actions have probability zero.
+\end{enumerate}
+The hyper-parameters of both agents are listed in Section~\ref{sec:training}. Both agents are evaluated over 1{,}000 games against the three heuristic opponents, with the agent in seat~0. Four metrics are reported:
+\begin{description}[leftmargin=1.2cm,itemsep=2pt]
+  \item[Win rate] the percentage of games in which the agent's four tokens reach the finish first;
+  \item[Rule adherence] the percentage of the agent's decisions in which the selected token was legal before any correction;
+  \item[Average episode length] the mean number of agent decisions (environment steps) per game;
+  \item[Average episode reward] the mean total reward per game under the reward function of Table~\ref{tab:reward}.
+\end{description}
+The protocol differs slightly for the two agents (Section~\ref{sec:evalproto}). In addition to the evaluation of the trained agents, two reference baselines are measured in the same environment in Chapter~\ref{ch:results}: an agent that selects a legal token uniformly at random, and an agent that follows the opponents' own heuristic. They are needed to interpret the win rates, because with four equally strong players the expected win rate of every seat would be $25\%$ only if all players used the same policy, and a different reference policy can reach a different value.

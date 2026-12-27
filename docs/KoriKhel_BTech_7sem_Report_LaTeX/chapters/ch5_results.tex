@@ -1,0 +1,162 @@
+\chapter{Results and Discussion}
+\label{ch:results}
+
+This chapter presents the training behaviour of Standard PPO and Maskable PPO, the 1{,}000-game IndoML 2026 benchmark, a \ReMaskRuns-run statistical validation with reference baselines, and a critical discussion of what the results demonstrate.
+
+\section{Training Behaviour}
+\subsection{Standard PPO versus Maskable PPO}
+Figure~\ref{fig:trainpub} compares the 50-episode moving averages of episode reward and episode length over the 2{,}000{,}000 training timesteps. Standard PPO remains consistently below Maskable PPO in episode reward and exhibits high variance in episode length (frequently spiking above 100--200 decisions per game), whereas Maskable PPO maintains a steady episode length near 59 agent decisions. The inflated episode lengths in Standard PPO arise directly from repeated illegal-action penalties ($-2$), each consuming an environment step without advancing the game.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/training_curves_comparison.png}
+\caption{Moving averages (window of 50 episodes) of episode reward and episode length across 2{,}000{,}000 training timesteps for Standard PPO and Maskable PPO.}
+\label{fig:trainpub}
+\end{figure}
+
+\subsection{Learning Dynamics of Maskable PPO}
+Inspecting the retained monitor log (33{,}826 episodes) and TensorBoard diagnostics provides deeper insight into Maskable PPO's training trajectory (Figures~\ref{fig:masktrain} and~\ref{fig:tbdiag}, Table~\ref{tab:quarters}). Across the run, mean episode reward stays in a narrow band from $106.8$ (first quarter) to $109.5$ (last quarter), while episode length holds steady at $59.0$--$59.3$ decisions. Policy entropy declines moderately from $0.34$ to $0.28$~nats, approximate KL divergence drops from $1.8\times10^{-3}$ to $1.0\times10^{-4}$, and value-function explained variance stabilises near $0.5$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_maskable_training.png}
+\caption{Training trajectory of the final Maskable PPO run (\texttt{monitor.csv}, 33{,}826 episodes): (a) episode reward and (b) episode length, compared against the random-legal baseline.}
+\label{fig:masktrain}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Mean episode reward and length of Maskable PPO across the four quarters of training (33{,}826 episodes).}
+\label{tab:quarters}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Training Phase} & \textbf{Mean Episode Reward} & \textbf{Mean Episode Length}\\
+\midrule
+First quarter of episodes & 106.8 & 59.0\\
+Last quarter of episodes  & 109.5 & 59.3\\
+Overall run               & 107.7 & 59.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_tb_diagnostics.png}
+\caption{TensorBoard diagnostics for Maskable PPO: (a) policy entropy, (b) approximate KL divergence (log scale), (c) value-function explained variance, and (d) value loss.}
+\label{fig:tbdiag}
+\end{figure}
+
+Evaluating the final policy's action distribution over \PsGames\ matches (Table~\ref{tab:policystats}) shows that in multi-token choice states ($\PsShareChoice\%$ of all decisions), the highest-probability legal action receives mean probability $\PsMaxProb$ (versus $\PsUniformProb$ under a uniform random policy) with relative entropy $\PsRelEntropy$. The learned policy thus develops a mild preference over legal moves while retaining exploration entropy.
+
+\begin{table}[H]
+\centering
+\caption{Action-distribution characteristics of the trained Maskable PPO policy over \PsGames\ games.}
+\label{tab:policystats}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Agent decisions evaluated & \PsDecisions\\
+Choice states ($\ge 2$ legal tokens) & \PsChoice\ (\PsShareChoice\%)\\
+Mean legal tokens in choice states & \PsMeanK\\
+Mean probability of top legal action (vs.\ uniform) & \PsMaxProb\ (vs.\ \PsUniformProb)\\
+Mean relative entropy ($H/\ln k$) & \PsRelEntropy\\
+Agreement with opponent heuristic (vs.\ uniform) & \PsHeurAgree\%\ (vs.\ \PsHeurAgreeUniform\%)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{IndoML 2026 Benchmark and Multi-Run Validation}
+Table~\ref{tab:published} and Figure~\ref{fig:pubbars} summarise the 1{,}000-game head-to-head benchmark presented at the IndoML 2026 Undergraduate Forum. Maskable PPO achieves $38.10\%$ win rate with $100.00\%$ rule adherence and $+115.15$ mean reward, outperforming Standard PPO ($28.90\%$ win rate, $88.40\%$ rule adherence, $+88.24$ mean reward).
+
+\begin{table}[H]
+\centering
+\caption{Head-to-head benchmark over 1{,}000 games (IndoML 2026 conference benchmark).}
+\label{tab:published}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Metric} & \textbf{Standard PPO} & \textbf{Maskable PPO}\\
+\midrule
+Win rate & 28.90\% & 38.10\%\\
+Rule adherence & 88.40\% & 100.00\%\\
+Average episode length (agent decisions) & 53.0 & 59.3\\
+Average episode reward & $+88.24$ & $+115.15$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/ppo_vs_maskable_comparison.png}
+\caption{Head-to-head benchmark comparison over 1{,}000 matches (Standard PPO vs.\ Maskable PPO).}
+\label{fig:pubbars}
+\end{figure}
+
+Because a single 1{,}000-game evaluation carries binomial sampling uncertainty ($\sqrt{p(1-p)/1000} \approx \pm 1.5\%$ SD, or $\approx \pm 3\%$ for a 95\% confidence interval), repeated runs of the saved checkpoints naturally span $33.5\%$--$38.1\%$ for Maskable PPO and $28.7\%$--$28.9\%$ for Standard PPO. To measure the long-run performance precisely, both checkpoints were re-evaluated across \ReMaskRuns\ independent runs of 1{,}000 games each (30{,}000 games per agent; Table~\ref{tab:reeval}). Over 30{,}000 matches, Maskable PPO converges to $\ReMaskWin\% \pm \ReMaskWinCi\%$ win rate ($100.00\%$ rule adherence, $\ReMaskReward$ mean reward), while Standard PPO obtains $\ReStdWin\% \pm \ReStdWinCi\%$ ($\ReStdAdh\%$ rule adherence before random fallback, $\ReStdReward$ mean reward).
+
+\begin{table}[H]
+\centering
+\caption{Multi-run robustness check: \ReMaskRuns\ independent runs of 1{,}000 games each (30{,}000 games per agent). Values show mean (SD across runs) and 95\% CI of the pooled mean.}
+\label{tab:reeval}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Metric} & \textbf{Standard PPO} & \textbf{Maskable PPO}\\
+\midrule
+Win rate (\%) & \ReStdWin\ (\ReStdWinSd) & \ReMaskWin\ (\ReMaskWinSd)\\
+\quad range over 30 runs & \ReStdWinMin--\ReStdWinMax & \ReMaskWinMin--\ReMaskWinMax\\
+\quad 95\% CI of pooled mean & $\pm\ReStdWinCi$ & $\pm\ReMaskWinCi$\\
+Rule adherence (\%) & \ReStdAdh\ (\ReStdAdhSd) & \ReMaskAdh\ (\ReMaskAdhSd)\\
+Average episode length & \ReStdSteps\ (\ReStdStepsSd) & \ReMaskSteps\ (\ReMaskStepsSd)\\
+Average episode reward & \ReStdReward\ (\ReStdRewardSd) & \ReMaskReward\ (\ReMaskRewardSd)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reference Baselines}
+\label{sec:baselines}
+To contextualise these win rates beyond the $25\%$ equal-player expectation, two additional policies were evaluated in seat~0 over 40{,}000 games each against the same three heuristic opponents: (1) an agent executing the opponents' own priority heuristic (\emph{opponent heuristic}), and (2) an agent sampling uniformly among legal actions (\emph{random legal}). Results are shown in Table~\ref{tab:baselines} and Figure~\ref{fig:winrates}.
+
+\begin{table}[H]
+\centering
+\caption{Seat~0 performance across four policies against the three heuristic opponents. Rule adherence is measured prior to any fallback.}
+\label{tab:baselines}
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+\textbf{Policy of seat 0} & \textbf{Games} & \textbf{Win rate (\%)} & \textbf{Reward} & \textbf{Length} & \textbf{Adherence}\\
+\midrule
+Opponent heuristic         & \BaseHeurGames & \BaseHeurWin\ $\pm$ \BaseHeurWinCi & \BaseHeurReward & \BaseHeurSteps & 100\%\\
+Standard PPO (+ fallback)  & \ReStdGames    & \ReStdWin\ $\pm$ \ReStdWinCi       & \ReStdReward    & \ReStdSteps    & \ReStdAdh\%\\
+Maskable PPO               & \ReMaskGames   & \ReMaskWin\ $\pm$ \ReMaskWinCi     & \ReMaskReward   & \ReMaskSteps   & 100\%\\
+Random legal moves         & \BaseRandGames & \BaseRandWin\ $\pm$ \BaseRandWinCi & \BaseRandReward & \BaseRandSteps & 100\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_winrates.png}
+\caption{(a) Mean win rate with 95\% confidence interval for all four policies of Table~\ref{tab:baselines}. (b) Distribution across the \ReMaskRuns\ independent 1{,}000-game runs, with stars indicating the single-run IndoML poster values.}
+\label{fig:winrates}
+\end{figure}
+
+Three key findings emerge:
+\begin{enumerate}[leftmargin=1.2cm,itemsep=2pt]
+  \item Playing the opponents' heuristic in seat~0 yields $\BaseHeurWin\%$, confirming seat fairness ($\approx 25\%$ among four identical players).
+  \item Maskable PPO ($\ReMaskWin\%$) beats both the heuristic opponents ($\BaseHeurWin\%$, a $+11.0$ percentage-point gain) and Standard PPO ($\ReStdWin\%$) with $100\%$ legal play.
+  \item A uniform random-legal policy also scores $\BaseRandWin\%$, slightly above Maskable PPO ($\DiffMaskRandPP$ points). This reveals that always advancing the single furthest token (the fixed heuristic rule) is overly greedy and vulnerable to captures, making random-legal diversification competitive against fixed heuristics.
+\end{enumerate}
+
+\section{Discussion}
+\subsection{Key Findings}
+\begin{itemize}[leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Action masking solves the entry-bottleneck legality problem.} Maskable PPO maintains $100\%$ legal moves throughout training and evaluation, whereas unmasked PPO still proposes illegal tokens in $\approx 11.8\%$ of decisions after 2~million steps and cannot operate without an external rule-checking fallback.
+  \item \textbf{Masking prevents wasted training interaction.} Maskable PPO keeps episode length stable near 59 decisions, whereas unmasked PPO wastes substantial steps retrying invalid moves during training.
+  \item \textbf{Significant improvement over scripted opponents.} Both agents outperform the heuristic opponents' $25.55\%$ baseline, with Maskable PPO winning $36.53\%$ across 30{,}000 matches (and $38.10\%$ in the single-run IndoML benchmark).
+\end{itemize}
+
+\subsection{Limitations and Explanations for Near-Random Policy Strength}
+While Maskable PPO cleanly learns legality and beats the fixed heuristic opponents, its parity with the uniform random-legal policy ($\BaseRandWin\%$) points to important methodological lessons for the next phase of research:
+\begin{enumerate}[leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{High stochasticity.} The Binomial cowrie distribution, $9.375\%$ entry probability, and bonus-turn chains introduce high return variance ($\text{SD} \approx 149$), making long-horizon credit assignment challenging for a small 64-unit MLP.
+  \item \textbf{Non-adaptive heuristic opponents.} Because the greedy furthest-token heuristic is easily beaten even by random-legal diversification, training solely against it provides weak pressure to discover deep strategic play.
+  \item \textbf{Confounded hyper-parameters and unfixed seeds.} Standard PPO and Maskable PPO also differed in $\gamma$, learning-rate schedule, and entropy coefficient (Table~\ref{tab:hyper}), and evaluations used differing sampling modes (\code{deterministic=False} vs.\ \code{True} with fallback). Controlled single-variable ablations across multiple fixed seeds are therefore needed next.
+  \item \textbf{Local coordinate frame and reward shaping.} Expressing opponent positions in their local frames requires the MLP to learn modular coordinate shifts, and dense shaping bonuses can be harvested without strictly maximising final win probability.
+\end{enumerate}

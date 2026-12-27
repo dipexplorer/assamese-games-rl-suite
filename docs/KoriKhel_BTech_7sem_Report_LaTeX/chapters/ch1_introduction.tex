@@ -1,0 +1,40 @@
+\chapter{Introduction}
+\label{ch:intro}
+
+\section{Background and Motivation}
+Games provide clear rules, repeatable matches, and unambiguous win/loss outcomes, making them widely used testbeds for reinforcement learning (RL). However, standard RL benchmarks focus predominantly on classic Western board games and Atari-style video games, leaving traditional South Asian games largely unrepresented.
+
+India, and Assam in particular, has a rich heritage of indigenous games played with simple, locally available materials. Many of these games are passed down orally, lack formal algorithmic specifications, and are gradually fading from everyday play. Representing them in software serves two goals: preserving their rules in an executable open-source form, and introducing distinct stochastic testbeds for RL evaluation. \emph{Kori Khel} is a strong example. Played across Assam by four players using six cowrie shells (\emph{kori}) instead of a uniform die, the game produces a skewed distribution of step counts, grants bonus turns on rare throws, and enforces a mandatory entry condition (\emph{Jagowa}) before any token can leave its starting base.
+
+This entry constraint creates a concrete RL problem. When tokens remain at the base, only one throw outcome ($6/64 \approx 9.38\%$) permits them to enter play, leaving most actions illegal in early and mid-game states. A policy-gradient agent that learns solely through trial and error must handle invalid actions---either via negative reward penalties or via explicit invalid-action masking \citep{huang2022masking}. Kori Khel thus pairs cultural preservation with a focused RL engineering challenge.
+
+\section{Problem Statement}
+The problem addressed in this project is to \emph{formalise the traditional Assamese game Kori Khel as a reproducible reinforcement learning benchmark and evaluate how standard policy-gradient baselines perform under its stochastic entry constraints}. This breaks down into four sub-problems:
+\begin{enumerate}[leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Formalisation.} How can the physical cross-shaped board and six-cowrie throw mechanics be abstracted into a compact Markov decision process (MDP)?
+  \item \textbf{Software Architecture.} How can this MDP be implemented cleanly as a standard Gymnasium environment decoupled from any specific RL training library?
+  \item \textbf{Constraint Handling.} Does invalid-action masking improve legality, stability, and win rate compared with negative penalty shaping under PPO?
+  \item \textbf{Evaluation.} How should trained policies be benchmarked against heuristic and reference baselines to support reliable conclusions?
+\end{enumerate}
+
+\section{Objectives}
+The primary objectives of the project were:
+\begin{enumerate}[leftmargin=1.2cm,itemsep=2pt]
+  \item to document the rules of Kori Khel in an unambiguous computational specification;
+  \item to implement a pure-Python game engine independent of any RL framework;
+  \item to wrap the engine in a Gymnasium-compatible environment exposing a 30-dimensional tactical observation vector, a discrete action space, shaped rewards, and boolean action masks;
+  \item to train and compare Standard PPO (penalty-based) and Maskable PPO (action-masked) over 2{,}000{,}000 timesteps;
+  \item to develop an interactive Flask-based web visualiser and deterministic evaluation scripts for inspecting gameplay; and
+  \item to analyse performance fairly using multi-run statistics and reference baselines to guide future multi-game development.
+\end{enumerate}
+
+\section{Contributions}
+The work presented in this report makes the following contributions:
+\begin{enumerate}[leftmargin=1.2cm,itemsep=2pt]
+  \item A formal specification of Kori Khel as a 73-state 1D discrete MDP per player with a binomial cowrie throw model, eight safe zones, and capture mechanics (Chapter~\ref{ch:method}).
+  \item An open-source software suite \citep{korikhel_repo} comprising the pure-Python game engine, the Gymnasium environment \code{KoriKhelEnv}, training and evaluation scripts, saved model checkpoints, and an interactive web visualiser (Chapter~\ref{ch:impl}).
+  \item An empirical comparison of Standard PPO and Maskable PPO over 2{,}000{,}000 training timesteps and 1{,}000 benchmark matches (presented at the IndoML 2026 Undergraduate Forum), supplemented by \ReMaskRuns-run statistical validation and reference baselines (Chapter~\ref{ch:results}).
+\end{enumerate}
+
+\section{Scope and Limitations}
+This phase of the project focuses on Kori Khel with one learning agent (seat~0) playing against three scripted heuristic opponents. Multi-agent self-play and the remaining traditional games planned in the suite (\emph{Dhop Khel}, \emph{Tekeli Bhonga}, \emph{Koni Juj}, and \emph{Ha-Doo-Doo}) fall outside the current 7th-semester implementation scope and are outlined as future work in Chapter~\ref{ch:conclusion}. All quantitative results reported here are derived directly from the repository checkpoints, the game engine, and reproducible evaluation runs.

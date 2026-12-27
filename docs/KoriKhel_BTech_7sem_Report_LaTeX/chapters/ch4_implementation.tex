@@ -1,0 +1,107 @@
+\chapter{Implementation}
+\label{ch:impl}
+
+This chapter describes how the methodology of Chapter~\ref{ch:method} is realised in software. Following the layered architecture of Figure~\ref{fig:arch}, the implementation separates pure game rules from Gymnasium observation/reward logic, RL training scripts, evaluation benchmarks, and web visualisation. The complete codebase is maintained in the open-source repository \citep{korikhel_repo}.
+
+\section{Repository Structure}
+Table~\ref{tab:repo} summarises the main modules in the repository. The core Python codebase spans 1{,}718 lines across 12 modules, paired with a 653-line interactive web frontend.
+
+\begin{table}[H]
+\centering
+\caption{Main source files of the repository.}
+\label{tab:repo}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{6.0cm}r>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{File} & \textbf{Lines} & \textbf{Purpose}\\
+\midrule
+\fpath{game_engines/kori_khel/engine.py} & 211 & Rules, cowrie dice, captures, win detection (no RL dependency).\\
+\fpath{environments/kori_khel_env.py} & 433 & Gymnasium wrapper, 30-d observation, action mask, rewards, opponents.\\
+\fpath{training/kori_khel/train_ppo.py} & 85 & Standard PPO training script.\\
+\fpath{training/kori_khel/train_maskable_ppo.py} & 69 & Maskable PPO training script.\\
+\fpath{evaluation/kori_khel/evaluate.py} & 114 & 1{,}000-game evaluation of standard PPO.\\
+\fpath{evaluation/kori_khel/evaluate_maskable_ppo.py} & 132 & 1{,}000-game evaluation of Maskable PPO.\\
+\fpath{evaluation/kori_khel/generate_benchmark_plots.py} & 120 & Benchmark bar chart and training curves.\\
+\fpath{evaluation/kori_khel/generate_poster_figures.py} & 149 & Figures for the conference poster and abstract.\\
+\fpath{evaluation/kori_khel/watch_agent.py} & 123 & Step-by-step console inspection of an agent playing.\\
+\fpath{visualization/gui_server.py} & 150 & Flask backend serving the interactive web board.\\
+\fpath{visualization/templates/index.html} & 653 & Interactive frontend board (HTML, CSS, JavaScript).\\
+\fpath{tests/test_kori_khel_engine.py} & 79 & Random-play verification of the game engine.\\
+\fpath{tests/test_kori_khel_env.py} & 53 & Random-agent verification of the Gymnasium environment.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Game Engine}
+The game engine (\code{game_engines/kori_khel/engine.py}) is self-contained and has zero dependency on PyTorch or Gymnasium. It consists of three classes and a stochastic throw generator:
+\begin{itemize}[leftmargin=1.2cm,itemsep=2pt]
+  \item \code{Token} tracks an individual token's state index $s \in [0, 73]$ along the 1D track.
+  \item \code{Player} aggregates four \code{Token} instances and checks the win condition ($s_j = 73$ for all $j \in \{0,1,2,3\}$).
+  \item \code{roll_kori()} samples six independent Bernoulli($0.5$) shells, counts the closed shells $k$, and maps $k \in \{0,\dots,6\}$ to the step value and bonus-turn flag of Table~\ref{tab:roll}.
+  \item \code{KoriKhelEngine} manages turn progression, shared-track global indexing via \code{get_global_position}, legal move filtering via \code{get_valid_moves}, and move execution via \code{make_move}.
+\end{itemize}
+
+During \code{make_move}, the selected token transitions from $0 \to 1$ on a \emph{Jagowa} ($10$), or advances by the rolled steps on the track capped at $73$ (preventing overshoot deadlocks). If the token lands on an unprotected shared-track cell ($1 \le s \le 64$, global index $\notin \mathcal{G}_{\text{safe}}$), the engine scans opposing players for tokens at the same global coordinate. Exactly one single opposing token is sent back to base ($0$); opposing pairs occupying the same cell form a blocking pair and are exempt from capture.
+
+\section{Gymnasium Environment}
+\subsection{Observation, Action Masking, and Opponents}
+The class \code{KoriKhelEnv} in \code{environments/kori_khel_env.py} subclasses \code{gymnasium.Env}, exposing \code{observation_space = Box(0, high, shape=(30,), dtype=int32)} and \code{action_space = Discrete(4)}.
+\begin{itemize}[leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Tactical feature extraction:} Helper methods \code{_get_landing_global} and \code{_nearest_threat} project each candidate token move onto global coordinates to populate indices $18$--$29$ (capture opportunity flags, safe-zone landing flags, and circular distances to the closest trailing opponent on the shared track).
+  \item \textbf{Action masking:} The \code{action_masks()} method queries \code{engine.get_valid_moves(0)} and constructs a 4-element boolean vector. Because SB3-Contrib's \code{ActionMasker} requires at least one valid entry per step, index~0 is set as a fallback whenever no legal move exists prior to automatic turn-skipping.
+  \item \textbf{Heuristic opponents:} Inside \code{_run_opponents()}, seats~1--3 evaluate legal moves using the priority hierarchy of Section~\ref{sec:opp} (capture $>$ safe cell $>$ furthest token) and execute consecutive bonus rolls until their turn ends or a player wins.
+\end{itemize}
+
+\subsection{Reward Computation}
+In \code{KoriKhelEnv.step()}, the environment first checks whether the chosen token is legal. For Standard PPO, an illegal selection returns a $-2$ penalty immediately without mutating state. For legal moves, the engine advances the token and accumulates immediate shaping terms: progress ($+0.1\Delta s$), home-stretch bonus ($+0.5$ per corridor cell), capture ($+20$), safe-zone landing ($+5$), leaving-safety threat penalty ($-6/\max(1,d)$ when $d \le 6$), and finishing at Ghai ($+30$) or winning ($+100$). After opponents take their turns, $-20$ is deducted per captured agent token and $-100$ if an opponent wins.
+
+\section{Training Configuration}
+\label{sec:training}
+Both agents share the \code{MlpPolicy} architecture of Stable-Baselines3: separate two-layer fully connected actor and critic networks with 64 hidden units per layer and $\tanh$ activations (6{,}404 actor parameters + 6{,}209 critic parameters = 12{,}613 parameters total). Both models were trained on CPU for 2{,}000{,}000 timesteps using \code{Monitor} logging. Table~\ref{tab:hyper} lists the exact hyper-parameters verified from the saved checkpoints.
+
+\begin{table}[H]
+\centering
+\caption{Hyper-parameters of the two agents (verified against the saved checkpoints).}
+\label{tab:hyper}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Setting} & \textbf{Standard PPO} & \textbf{Maskable PPO}\\
+\midrule
+Library class & \code{stable_baselines3.PPO} & \code{sb3_contrib.MaskablePPO}\\
+Illegal actions & penalty $-2$ & masked (probability 0)\\
+Total timesteps & 2{,}000{,}000 (stored: 2{,}000{,}896) & 2{,}000{,}000 (stored: 2{,}000{,}896)\\
+Learning rate & $3\times10^{-4}$ (constant) & linear $3\times10^{-4}\to5\times10^{-5}$\\
+Discount $\gamma$ & 0.99 & 0.995\\
+GAE $\lambda$ & 0.95 & 0.95\\
+Rollout length (\code{n_steps}) & 2048 & 2048\\
+Minibatch size / epochs & 64 / 10 & 64 / 10\\
+Clip range $\epsilon$ & 0.2 & 0.2\\
+Entropy coefficient & 0 (library default) & 0.005\\
+Value coefficient / grad.\ clip & 0.5 / 0.5 & 0.5 / 0.5\\
+Random seed & not set & not set\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Note that in addition to invalid-action masking, the two training configurations differ in discount factor ($\gamma$), learning-rate schedule, and entropy coefficient ($c_e$); this is accounted for in the analysis of Chapter~\ref{ch:results}. The retained monitor log of the final Maskable PPO run records 33{,}826 episodes (2{,}000{,}851 steps) completed in 5{,}822 seconds ($\approx 1.6$~hours) on CPU.
+
+\section{Evaluation Protocol and Scripts}
+\label{sec:evalproto}
+The scripts \code{evaluate_maskable_ppo.py} and \code{evaluate.py} evaluate each trained checkpoint over 1{,}000 matches against the three heuristic opponents:
+\begin{itemize}[leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Maskable PPO} samples from its masked action distribution (\code{deterministic=False}) and guarantees $100\%$ legal moves by construction.
+  \item \textbf{Standard PPO} uses greedy action selection (\code{deterministic=True}) over all four actions; whenever an illegal token is selected, the evaluator logs the violation (reducing rule adherence) and falls back to a random legal move so the game can continue.
+\end{itemize}
+Episode length is measured in agent decisions (calls to \code{env.step()}) rather than combined turns across all four players.
+
+\section{Interactive Web Visualiser}
+To inspect agent gameplay visually, a lightweight Flask server (\code{visualization/gui_server.py}) exposes endpoints (\code{/}, \code{/reset}, \code{/step}) connected to an interactive $19\times 19$ HTML/CSS/JS board (\code{visualization/templates/index.html}) showing the Maskable PPO agent (seat~0), the three opponents, and physical cowrie-shell animations (Figure~\ref{fig:gui}). As noted in Section~\ref{sec:rulevariants}, the visualiser caps consecutive bonus turns at three and displays the 12 traditional board cross marks, whereas the RL training engine restricts safe sanctuaries to the 8 outer-track cells.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/gui_board_layout.png}
+\caption{Board layout rendered by the interactive Flask web visualiser.}
+\label{fig:gui}
+\end{figure}
+
+\section{Testing and Verification}
+Two verification scripts validate the software stack: \code{tests/test_kori_khel_engine.py} executes a full four-player random legal game while asserting at every step that token coordinates remain within $[0, 73]$, and \code{tests/test_kori_khel_env.py} runs five complete Gymnasium episodes verifying observation shapes, action masks, rewards, and termination flags. Both scripts execute cleanly without runtime errors, providing automated smoke verification for the simulator and environment wrapper.

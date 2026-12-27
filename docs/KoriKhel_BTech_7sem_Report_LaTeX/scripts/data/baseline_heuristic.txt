@@ -1,0 +1,4 @@
+heuristic seed=11 n=10000: win=26.28% avg_steps=52.6 avg_reward=86.56
+heuristic seed=12 n=10000: win=24.99% avg_steps=52.1 avg_reward=81.58
+heuristic seed=13 n=10000: win=26.12% avg_steps=52.3 avg_reward=85.37
+heuristic seed=14 n=10000: win=24.80% avg_steps=52.4 avg_reward=82.12

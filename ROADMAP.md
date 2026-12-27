@@ -5,7 +5,7 @@
 - [x] **Pure Game Engine:** `game_engines/kori_khel/engine.py` built and tested.
 - [x] **Gymnasium Environment:** `KoriKhelEnv` (`environments/kori_khel_env.py`) wrapped and action-masking supported.
 - [x] **RL Agent Training:** Maskable PPO trained for 2,000,000 steps (`train_maskable_ppo.py`).
-- [x] **Benchmark Evaluation:** Evaluated 1,000 benchmark matches (**36.20% Win Rate**, 100% Rule Adherence).
+- [x] **Benchmark Evaluation:** Evaluated 1,000-match benchmarks and 30,000-game validation (**36.53 ± 0.54% Win Rate**, 100.00% Rule Adherence).
 - [x] **Interactive Web Visualizer:** Flask multi-game hub and live interactive board UI with physical cowrie tray.
 - [x] **Research Paper Draft:** 2-Page Extended Abstract (`.tex` & `.md`) with TikZ diagrams and LaTeX code.
 

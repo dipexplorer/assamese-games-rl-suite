@@ -1,0 +1,26 @@
+\chapter{Conclusion and Future Work}
+\label{ch:conclusion}
+
+\section{Summary of the Work}
+This project transformed the traditional Assamese board game \emph{Kori Khel} into an open-source reinforcement learning environment and baseline benchmark:
+\begin{itemize}[leftmargin=1.2cm,itemsep=2pt]
+  \item Formalised the cross-shaped board as a 73-state 1D track per player with global collision indexing, eight safe sanctuaries, captures (\emph{khua}), and a Binomial$(6,0.5)$ cowrie-shell throw model featuring a mandatory \emph{Jagowa} entry bottleneck (Chapter~\ref{ch:method}).
+  \item Implemented a modular, pure-Python game engine decoupled from a Gymnasium environment (\code{KoriKhelEnv}) providing a 30-feature tactical observation vector, dynamic boolean action masks, shaped rewards, scripted opponents, and an interactive Flask web visualiser (Chapter~\ref{ch:impl}).
+  \item Trained Standard PPO and Maskable PPO for 2{,}000{,}000 timesteps each, benchmarked them at the IndoML 2026 Undergraduate Forum, and validated performance across 30{,}000 evaluation matches and reference baselines (Chapter~\ref{ch:results}).
+\end{itemize}
+
+\section{Conclusions}
+\begin{enumerate}[leftmargin=1.2cm,itemsep=3pt]
+  \item \textbf{Compact, fast formalisation.} The 73-state MDP abstraction preserves Kori Khel's core mechanics in a lightweight simulator capable of running 1{,}000 full games in a few seconds on CPU.
+  \item \textbf{Action masking resolves base-entry bottlenecks.} Maskable PPO enforces $100\%$ legal move selection and maintains stable 59-decision episodes, whereas unmasked PPO with a $-2$ penalty still proposes illegal moves in $11.83\%$ of decisions after 2~million training steps.
+  \item \textbf{Reference baselines highlight room for stronger agents.} Maskable PPO reaches $\ReMaskWin\% \pm \ReMaskWinCi\%$ win rate ($38.10\%$ in the IndoML benchmark run) and outperforms the greedy heuristic opponents ($\BaseHeurWin\%$), while parity with the random-legal baseline ($\BaseRandWin\%$) shows that stronger opponents and further training experiments are worth exploring next.
+\end{enumerate}
+
+\section{Future Work}
+Building on the current Kori Khel implementation, future work will focus on realistic, practical extensions of the project suite:
+\begin{enumerate}[leftmargin=1.2cm,itemsep=3pt]
+  \item \textbf{Add 3--4 more traditional Assamese games.} Reuse the layered game-engine and Gymnasium structure of Chapter~\ref{ch:method} to build environments for additional indigenous games on the project roadmap, such as \emph{Dhop Khel}, \emph{Tekeli Bhonga}, \emph{Koni Juj}, and \emph{Ha-Doo-Doo}.
+  \item \textbf{Interactive web visualiser for all games.} Extend the Flask web application so every game added to the suite has an interactive board UI for testing rules and watching trained agents play step-by-step.
+  \item \textbf{Workable engine and packaging improvements.} Integrate the three-blow turn cancellation rule directly into the Kori Khel RL engine, register environments cleanly using \code{gymnasium.register}, and add unit tests covering captures, blocking pairs, and safe cells.
+  \item \textbf{Cleaner baseline tuning and stronger opponents.} Re-run Standard PPO and Maskable PPO with identical hyper-parameters and fixed random seeds for strict side-by-side comparison, and test basic self-play or stronger opponent heuristics to push win rates above random-legal play.
+\end{enumerate}

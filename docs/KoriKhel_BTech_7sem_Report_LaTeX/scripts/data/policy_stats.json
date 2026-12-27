@@ -1,0 +1,12 @@
+{
+ "games": 1000,
+ "decisions": 50338,
+ "decisions_with_choice": 21803,
+ "share_with_choice": 0.4331320274941396,
+ "mean_k": 2.5010319680777875,
+ "mean_max_prob": 0.5912723918054643,
+ "mean_uniform_prob": 0.4282170649299027,
+ "mean_rel_entropy": 0.8986610788457637,
+ "argmax_equals_heuristic": 0.5447874145759758,
+ "heuristic_agreement_if_uniform": 0.4282170649299027
+}

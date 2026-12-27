@@ -1,0 +1,4 @@
+random_legal seed=11 n=10000: win=37.67% avg_steps=60.5 avg_reward=110.39
+random_legal seed=12 n=10000: win=37.93% avg_steps=60.6 avg_reward=111.36
+random_legal seed=13 n=10000: win=37.32% avg_steps=60.2 avg_reward=108.90
+random_legal seed=14 n=10000: win=37.45% avg_steps=60.6 avg_reward=109.61

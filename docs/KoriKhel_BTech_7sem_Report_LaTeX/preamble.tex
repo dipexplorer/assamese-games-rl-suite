@@ -1,0 +1,75 @@
+% =====================================================================
+%  Preamble - follows "Guidelines for B.Tech. 7th Sem Project Report Writing, Dept. of IT-GU"
+%    * A4 paper, 12 pt Times (Times New Roman equivalent), 1.5 line spacing
+%    * margins of 3 cm on all sides
+% =====================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier}
+\usepackage[a4paper,top=3cm,bottom=3cm,left=3cm,right=3cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{tikz}
+\usepackage[export]{adjustbox}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,pdfusetitle,bookmarksnumbered,plainpages=false,pdfpagelabels]{hyperref}
+\usepackage{url}
+\urlstyle{same}
+
+\setstretch{1.5}
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{0pt}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+
+\titleformat{\chapter}[display]{\centering\bfseries}
+  {\fontsize{14}{18}\selectfont\MakeUppercase{\chaptertitlename}\ \thechapter}{8pt}
+  {\fontsize{16}{20}\selectfont\MakeUppercase}
+\titleformat{name=\chapter,numberless}[block]{\centering\bfseries\fontsize{16}{20}\selectfont}{}{0pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-6pt}{18pt}
+\titleformat{\section}{\bfseries\fontsize{14}{18}\selectfont}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\bfseries\fontsize{12}{16}\selectfont}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\bfseries\itshape\fontsize{12}{16}\selectfont}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{4pt}
+\titlespacing*{\subsection}{0pt}{10pt}{2pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{2pt}
+
+\renewcommand{\cftchapfont}{\bfseries}
+\renewcommand{\cftchappagefont}{\bfseries}
+\renewcommand{\cftchapaftersnum}{.}
+\setlength{\cftbeforechapskip}{6pt}
+\setlength{\cftbeforesecskip}{2pt}
+\setlength{\cftbeforesubsecskip}{1pt}
+\setlength{\cftbeforefigskip}{3pt}
+\setlength{\cftbeforetabskip}{3pt}
+\renewcommand{\cftfigfont}{\setstretch{1.15}}
+\renewcommand{\cfttabfont}{\setstretch{1.15}}
+\newcommand{\tocspacing}{\setstretch{1.2}}
+
+\AtBeginEnvironment{table}{\setstretch{1.1}\small}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\textfloatsep}{14pt plus 2pt minus 4pt}
+\setlength{\intextsep}{12pt plus 2pt minus 4pt}
+\setcounter{topnumber}{2}\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.75}
+
+\DeclareUrlCommand\code{\urlstyle{tt}\def\UrlFont{\ttfamily}}
+\DeclareUrlCommand\fpathraw{\urlstyle{tt}\def\UrlFont{\ttfamily\small}}
+\newcommand{\fpath}[1]{\fpathraw{#1}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\unnumberedchapter}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{\texorpdfstring{\MakeUppercase{#1}}{#1}}}
+\newcommand{\repo}{\url{https://github.com/dipexplorer/assamese-games-rl-suite}}
+
+\input{config/details}
+\input{config/results_macros}

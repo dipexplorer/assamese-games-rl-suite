@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="OpenDeck 1.3.1">
+<meta name="author" content="Dipjyoti Das, Simanta Sarma">
+<title>A Gymnasium Reinforcement Learning Environment and Associated Experimentation for a Traditional Assamese Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f2942;
+    --navy-mid: #163a5f;
+    --teal: #0f766e;
+    --teal-soft: #ecfdf5;
+    --blue: #1d5b9b;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --coral: #b91c1c;
+    --coral-soft: #fef2f2;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #dce4ee;
+    --surface: #f8fafc;
+    --white: #ffffff;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0b131e;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  deck-stage:not(:defined) { visibility: hidden; }
+  deck-stage { background: #0b131e; }
+
+  section {
+    background: var(--white);
+    color: var(--ink);
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 64px 96px 84px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  section.hero {
+    background: radial-gradient(circle at 85% 18%, rgba(20, 184, 166, 0.14) 0%, transparent 45%),
+                linear-gradient(135deg, #091a2e 0%, #0f2942 58%, #14395b 100%);
+    color: var(--white);
+    justify-content: space-between;
+    padding: 68px 104px 76px;
+  }
+
+  section:not(.hero)::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 7px;
+    background: linear-gradient(90deg, var(--navy) 0%, var(--teal) 100%);
+  }
+
+  /* Header & Footer */
+  .hdr {
+    margin-bottom: 28px;
+    padding-bottom: 18px;
+    border-bottom: 2px solid var(--border);
+    flex-shrink: 0;
+  }
+  .eyebrow {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin: 0 0 8px;
+  }
+  h2 {
+    font-size: 44px;
+    line-height: 1.14;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--navy);
+    margin: 0;
+  }
+
+  .ftr {
+    position: absolute;
+    left: 96px;
+    right: 96px;
+    bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 17px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 11px;
+  }
+  .ftr strong { color: var(--navy); font-weight: 700; }
+
+  /* Hero Slide 1 */
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 24px;
+    border-radius: 999px;
+    background: rgba(15, 118, 110, 0.28);
+    border: 1px solid rgba(94, 234, 212, 0.45);
+    color: #99f6e4;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+  }
+  .gu-badge {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 16px;
+    padding: 10px 22px 10px 12px;
+  }
+  .gu-logo-wrap {
+    width: 68px;
+    height: 74px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.96);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    box-sizing: border-box;
+  }
+  .gu-logo-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .gu-text {
+    font-size: 18px;
+    line-height: 1.35;
+    color: #e2e8f0;
+    font-weight: 600;
+  }
+  .gu-text span { display: block; font-size: 15px; font-weight: 500; color: #94a3b8; }
+
+  .hero-main { max-width: 1640px; }
+  h1 {
+    font-size: 64px;
+    line-height: 1.10;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin: 0 0 24px;
+    color: var(--white);
+  }
+  .hero-sub {
+    font-size: 29px;
+    line-height: 1.4;
+    color: #cbd5e1;
+    font-weight: 500;
+    margin: 0;
+  }
+
+  .hero-meta {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 44px;
+    border-top: 1px solid rgba(255, 255, 255, 0.20);
+    padding-top: 30px;
+  }
+  .meta-block h4 {
+    font-size: 17px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #5eead4;
+    margin: 0 0 10px;
+  }
+  .meta-block p {
+    font-size: 24px;
+    line-height: 1.48;
+    color: #f8fafc;
+    margin: 0;
+  }
+  .meta-block .sub {
+    color: #cbd5e1;
+    font-size: 20px;
+    margin-top: 4px;
+  }
+
+  /* Grid & Columns (aligned full height) */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 38px;
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .two-col.s2-split { grid-template-columns: 0.94fr 1.06fr; }
+  .two-col.s3-split { grid-template-columns: 0.94fr 1.06fr; }
+  .two-col.s8-split { grid-template-columns: 0.86fr 1.14fr; }
+
+  .col-stretch {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 0;
+  }
+
+  .three-col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 26px;
+    align-items: stretch;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    box-sizing: border-box;
+  }
+  .card.teal { background: var(--teal-soft); border-color: #99f6e4; }
+  .card.red { background: var(--coral-soft); border-color: #fecaca; }
+  .card.amber { background: var(--amber-soft); border-color: #fde68a; }
+
+  .card-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 0 0 12px;
+  }
+  .card.teal .card-title { color: var(--teal); }
+  .card.red .card-title { color: var(--coral); }
+  .card.amber .card-title { color: var(--amber); }
+
+  .pt-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-left: 7px solid var(--navy);
+    border-radius: 14px;
+    padding: 22px 28px;
+    box-sizing: border-box;
+  }
+  .pt-item.teal-bar { border-left-color: var(--teal); }
+  .pt-item.amber-bar { border-left-color: var(--amber); }
+  .pt-item h3 {
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    color: var(--navy);
+  }
+  .pt-item p {
+    font-size: 21.5px;
+    line-height: 1.42;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* Visual frames */
+  .fig-box {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 0;
+    box-sizing: border-box;
+  }
+  .fig-img-wrap {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fig-img-wrap img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 10px;
+  }
+  .fig-cap {
+    margin-top: 12px;
+    font-size: 18.5px;
+    line-height: 1.35;
+    color: var(--muted);
+    text-align: center;
+    font-style: italic;
+    flex-shrink: 0;
+  }
+
+  /* Tables */
+  table.clean {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 21px;
+    background: var(--white);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+  }
+  table.clean th {
+    background: var(--navy);
+    color: var(--white);
+    text-align: left;
+    padding: 13px 18px;
+    font-weight: 700;
+    font-size: 20px;
+  }
+  table.clean td {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    color: var(--ink);
+  }
+  table.clean tr:nth-child(even) td { background: var(--surface); }
+  table.clean tr.hl td {
+    background: var(--teal-soft);
+    color: var(--teal);
+    font-weight: 700;
+  }
+  table.clean tr.hl .mono {
+    background: rgba(15, 118, 110, 0.14);
+    color: var(--teal);
+  }
+  table.clean td.num, table.clean th.num { text-align: center; }
+
+  .mono {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.90em;
+    background: #eef2f7;
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .kpi-card.teal { background: var(--teal-soft); border-color: #99f6e4; }
+  .kpi-card.amber { background: var(--amber-soft); border-color: #fde68a; }
+  .kpi-num {
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--teal);
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+  }
+  .kpi-num.blue { color: var(--blue); }
+  .kpi-num.amber { color: var(--amber); }
+  .kpi-label {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 0 0 4px;
+  }
+  .kpi-sub {
+    font-size: 18.5px;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.35;
+  }
+
+  ul.tight {
+    margin: 0;
+    padding-left: 22px;
+    font-size: 21px;
+    line-height: 1.46;
+    color: var(--ink);
+  }
+  ul.tight li { margin-bottom: 9px; }
+  ul.tight li:last-child { margin-bottom: 0; }
+
+  .callout {
+    padding: 16px 24px;
+    border-radius: 14px;
+    background: var(--amber-soft);
+    border: 1.5px solid #fcd34d;
+    font-size: 20.5px;
+    line-height: 1.38;
+    color: #78350f;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .repo-strip {
+    background: var(--navy);
+    color: var(--white);
+    border-radius: 14px;
+    padding: 16px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 20px;
+  }
+  .repo-strip .lbl { color: #5eead4; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 17px; }
+  .repo-strip .url { font-family: "JetBrains Mono", monospace; font-size: 19px; color: #f8fafc; }
+
+  /* Crisp vector 73-state MDP flow on Slide 4 */
+  .mdp-flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 30px 36px;
+    margin-bottom: 24px;
+    flex-shrink: 0;
+  }
+  .mdp-node {
+    flex: 1;
+    border-radius: 14px;
+    padding: 22px 18px;
+    text-align: center;
+    background: var(--white);
+    border: 2.5px solid var(--navy);
+    box-shadow: 0 6px 18px rgba(15, 41, 66, 0.05);
+  }
+  .mdp-node.n-base { border-color: #db2777; background: #fdf2f8; flex: 0.85; }
+  .mdp-node.n-ring { border-color: var(--blue); background: #eff6ff; flex: 1.35; }
+  .mdp-node.n-home { border-color: var(--teal); background: var(--teal-soft); flex: 1.0; }
+  .mdp-node.n-goal { border-color: #d97706; background: var(--amber-soft); flex: 0.72; }
+  .mdp-node h4 { margin: 0 0 6px; font-size: 23px; font-weight: 800; color: var(--navy); }
+  .mdp-node .rng { font-family: "JetBrains Mono", monospace; font-size: 20px; font-weight: 700; color: var(--blue); margin: 0 0 6px; }
+  .mdp-node p { margin: 0; font-size: 18.5px; color: var(--muted); line-height: 1.35; }
+  .mdp-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 126px;
+    text-align: center;
+  }
+  .mdp-arrow span {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 7px;
+    line-height: 1.22;
+  }
+  .mdp-arrow .bar {
+    width: 100%;
+    height: 4px;
+    background: currentColor;
+    position: relative;
+    border-radius: 2px;
+  }
+  .mdp-arrow .bar::after {
+    content: "";
+    position: absolute;
+    right: -2px;
+    top: -6px;
+    border-left: 12px solid currentColor;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+  }
+
+  /* ── REQUIRED OpenDeck animation styles ────────────────────────────── */
+  deck-stage [data-step] {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 480ms cubic-bezier(.2,0,0,1), transform 480ms cubic-bezier(.2,0,0,1);
+    pointer-events: none;
+  }
+  [data-step].step-visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  [data-step].step-past    { opacity: 0.94; }
+  [data-step].step-current { opacity: 1; }
+
+  deck-stage .step-dots {
+    position: absolute; bottom: 72px; left: 96px;
+    display: none; gap: 8px; align-items: center; z-index: 4;
+  }
+  deck-stage .step-dots.has-steps { display: flex; }
+  .step-dots .dot {
+    width: 14px; height: 3px; background: rgba(15,41,66,.22);
+    transition: background 200ms ease, width 200ms ease;
+  }
+  .step-dots .dot.on      { background: rgba(15,41,66,.55); }
+  .step-dots .dot.current { background: var(--teal); width: 28px; }
+  .hero .step-dots .dot { background: rgba(255,255,255,.3); }
+  .hero .step-dots .dot.on { background: rgba(255,255,255,.65); }
+
+  [data-tip] { cursor: help; }
+  #deck-tip {
+    position: fixed; left: 0; top: 0;
+    background: #0f172a; color: #fff;
+    padding: 15px 19px; font-size: 20px; line-height: 1.45; font-weight: 400;
+    max-width: 500px; pointer-events: none; opacity: 0; z-index: 9999;
+    border-radius: 10px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.28);
+    transition: opacity 180ms ease; --tip-arrow-x: 50%;
+  }
+  #deck-tip.show { opacity: 1; }
+  #deck-tip::after {
+    content: ''; position: absolute; left: var(--tip-arrow-x);
+    width: 12px; height: 12px; background: #0f172a;
+    transform: translateX(-50%) rotate(45deg); bottom: -6px; top: auto;
+  }
+  #deck-tip.below::after { bottom: auto; top: -6px; }
+
+  @media print {
+    deck-stage [data-step] {
+      opacity: 1 !important;
+      transform: none !important;
+      pointer-events: auto !important;
+    }
+    deck-stage .step-dots {
+      display: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<deck-stage width="1920" height="1080">
+
+  <!-- ══ SLIDE 1: TITLE ══════════════════════════════════════════════════ -->
+  <section class="hero" data-label="Title"
+           data-speaker-notes="Welcome the evaluators. Introduce our B.Tech 7th-semester project: A Gymnasium Reinforcement Learning Environment and Associated Experimentation for a Traditional Assamese Game, by Dipjyoti Das and Simanta Sarma, guided by Rupam Bhattacharyya at Gauhati University.">
+    <div class="hero-top">
+      <span class="hero-badge">B.Tech 7th Semester Project  ·  December 2026</span>
+      <div class="gu-badge">
+        <div class="gu-logo-wrap"><img src="gu_logo_color.png" alt="Gauhati University Logo"></div>
+        <div class="gu-text">
+          Gauhati University
+          <span>Dept. of Information Technology (CSE)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-main">
+      <h1>A Gymnasium Reinforcement Learning Environment and Associated Experimentation for a Traditional Assamese Game</h1>
+      <p class="hero-sub">KoriKhelEnv: 73-State MDP Formalization, Binomial Cowrie Dynamics &amp; Action-Masked PPO</p>
+    </div>
+
+    <div class="hero-meta">
+      <div class="meta-block">
+        <h4>Submitted By</h4>
+        <p><strong>Dipjyoti Das</strong> (240403002) &nbsp;·&nbsp; <strong>Simanta Sarma</strong> (230103016)</p>
+        <p class="sub">Branch: Computer Science &amp; Engineering (CSE) · Gauhati University</p>
+      </div>
+      <div class="meta-block">
+        <h4>Project Supervision &amp; Codebase</h4>
+        <p><strong>Guide:</strong> Rupam Bhattacharyya, Dept. of IT</p>
+        <p class="sub">Open Source: github.com/dipexplorer/assamese-games-rl-suite</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SLIDE 2: MOTIVATION ═════════════════════════════════════════════ -->
+  <section data-label="Motivation"
+           data-speaker-notes="Explain both motivations: preserving Assam's oral-tradition Kori Khel in open-source software and studying RL under its strict 9.38% Jagowa entry bottleneck.">
+    <div class="hdr">
+      <p class="eyebrow">01 · Motivation &amp; Problem Gap</p>
+      <h2>Why Formalize Assamese Kori Khel for Reinforcement Learning?</h2>
+    </div>
+
+    <div class="two-col s2-split">
+      <div class="col-stretch">
+        <div class="pt-item" data-step="1" data-tip="Most RL board benchmarks center on Western games like Chess or Ludo rather than indigenous South Asian games.">
+          <h3>1. Unrepresented Regional Heritage</h3>
+          <p>Traditional Assamese games rely on oral rulesets and remain absent from standard Reinforcement Learning testbeds.</p>
+        </div>
+        <div class="pt-item teal-bar" data-step="2" data-tip="Separating the pure-Python rules engine from Gymnasium keeps game logic verifiable without ML dependencies.">
+          <h3>2. Executable Open-Source Specification</h3>
+          <p>Formalizes 4-player <em>Kori Khel</em> into a clean, reproducible Python engine and Gymnasium benchmark environment.</p>
+        </div>
+        <div class="pt-item amber-bar" data-step="3" data-tip="Only k = 1 (Jagowa, prob = 6/64 = 9.38%) unlocks tokens from Base, compared with 33.3% in Ludo.">
+          <h3>3. Hard Entry-Gate RL Challenge</h3>
+          <p>Tokens at Base enter strictly on a <em>Jagowa</em> throw (9.38% chance), causing unmasked PPO to fail on invalid actions.</p>
+        </div>
+      </div>
+
+      <div class="fig-box" data-tip="Cross-shaped physical board featuring 4 arms, 8 safe sanctuaries (X-marks), central Ghai, and 6 cowrie shells.">
+        <div class="fig-img-wrap">
+          <img src="kori_board_photo.jpg" alt="Physical Kori Khel Board">
+        </div>
+        <div class="fig-cap">Physical 4-arm Kori Khel board with 8 outer sanctuaries (X-marks), central <em>Ghai</em> goal, and 6 cowrie shells.</div>
+      </div>
+    </div>
+
+    <div class="ftr">
+      <span>A Gymnasium RL Environment for a Traditional Assamese Game</span>
+      <span><strong>2 / 8</strong></span>
+    </div>
+  </section>
+
+  <!-- ══ SLIDE 3: RULES & BINOMIAL MODEL ═════════════════════════════════ -->
+  <section data-label="Game Rules"
+           data-speaker-notes="Present the Binomial(6, 0.5) cowrie throw distribution. Highlight k = 1 (Jagowa: 10 steps + bonus turn, 9.38%) as the mandatory Base entry gate, plus Khua captures and exact Ghai capping.">
+    <div class="hdr">
+      <p class="eyebrow">02 · Game Formalization</p>
+      <h2>Six Cowrie Shells Follow Binomial(6, 0.5) With Sparse Entry</h2>
+    </div>
+
+    <div class="two-col s3-split">
+      <div class="col-stretch">
+        <table class="clean">
+          <thead>
+            <tr>
+              <th>Closed (<em>k</em>)</th>
+              <th>Throw</th>
+              <th class="num">Steps</th>
+              <th class="num">Bonus</th>
+              <th class="num">Prob.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="mono">k = 0</span></td><td>Mudra</td><td class="num">12</td><td class="num">Yes</td><td class="num">1.56%</td></tr>
+            <tr class="hl" data-tip="Mandatory throw to enter a token from Base (s = 0 to s = 1)."><td><span class="mono">k = 1</span></td><td>Jagowa (Entry)</td><td class="num">10</td><td class="num">Yes</td><td class="num">9.38%</td></tr>
+            <tr><td><span class="mono">k = 2</span></td><td>Standard</td><td class="num">4</td><td class="num">No</td><td class="num">23.44%</td></tr>
+            <tr><td><span class="mono">k = 3</span></td><td>Standard</td><td class="num">3</td><td class="num">No</td><td class="num">31.25%</td></tr>
+            <tr><td><span class="mono">k = 4</span></td><td>Standard</td><td class="num">2</td><td class="num">No</td><td class="num">23.44%</td></tr>
+            <tr><td><span class="mono">k = 5</span></td><td>Pochi</td><td class="num">25</td><td class="num">Yes</td><td class="num">9.38%</td></tr>
+            <tr><td><span class="mono">k = 6</span></td><td>Standard</td><td class="num">6</td><td class="num">No</td><td class="num">1.56%</td></tr>
+          </tbody>
+        </table>
+
+        <div class="card" data-step="1" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <ul class="tight">
+            <li><strong>Base Entry:</strong> Tokens at <span class="mono">s = 0</span> move strictly on <em>Jagowa</em> (<span class="mono">10</span> steps).</li>
+            <li><strong>Captures (<em>Khua</em>):</strong> Landing on 1 enemy outside 8 safe zones resets it to Base; 2+ enemy tokens form a safe block.</li>
+            <li><strong>Goal Cap:</strong> Overshooting moves clamp at <span class="mono">min(73, s + steps)</span>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="fig-box" data-tip="64 equiprobable shell combinations under Binomial(6, 0.5); tail rolls trigger bonus turns.">
+        <div class="fig-img-wrap">
+          <img src="roll_distribution.png" alt="Binomial Cowrie Roll Distribution">
+        </div>
+        <div class="fig-cap">Probability mass over 64 throws: <em>Mudra</em> (1.56%), <em>Jagowa</em> entry (9.38%), and <em>Pochi</em> (9.38%) grant bonus turns (20.31% combined).</div>
+      </div>
+    </div>
+
+    <div class="ftr">
+      <span>A Gymnasium RL Environment for a Traditional Assamese Game</span>
+      <span><strong>3 / 8</strong></span>
+    </div>
+  </section>
+
+  <!-- ══ SLIDE 4: MDP & GYMNASIUM ENV ════════════════════════════════════ -->
+  <section data-label="MDP & Env"
+           data-speaker-notes="Walk through the 73-state track mapping, global collision projection ((s-1)+16i) mod 64 + 1, 30-dimensional KoriKhelEnv observation vector, Discrete(4) token selection, and shaped rewards.">
+    <div class="hdr">
+      <p class="eyebrow">03 · MDP &amp; Gymnasium Interface</p>
+      <h2>73-State Track Abstraction &amp; 30-d Tactical Environment</h2>
+    </div>
+
+    <div class="mdp-flow" data-tip="Each player traverses local states 0 -> 1..64 -> 65..72 -> 73 independently before modular collision projection.">
+      <div class="mdp-node n-base">
+        <h4>Base (Off-Board)</h4>
+        <div class="rng" style="color:#be185d;">s = 0</div>
+        <p>4 tokens start trapped</p>
+      </div>
+      <div class="mdp-arrow" style="color:#be185d;">
+        <span style="color:#be185d;">Jagowa (10)<br>Mandatory Entry</span>
+        <div class="bar"></div>
+      </div>
+      <div class="mdp-node n-ring">
+        <h4>Shared Outer Track</h4>
+        <div class="rng">s &isin; [1, 64]</div>
+        <p>Anti-clockwise ring · 8 Safe Zones · <em>Khua</em> Captures</p>
+      </div>
+      <div class="mdp-arrow" style="color:var(--blue);">
+        <span style="color:var(--blue);">Complete<br>Full Lap</span>
+        <div class="bar"></div>
+      </div>
+      <div class="mdp-node n-home">
+        <h4>Private Corridor</h4>
+        <div class="rng" style="color:var(--teal);">s &isin; [65, 72]</div>
+        <p>Capture-free home stretch</p>
+      </div>
+      <div class="mdp-arrow" style="color:var(--teal);">
+        <span style="color:var(--teal);">Capped<br>Steps</span>
+        <div class="bar"></div>
+      </div>
+      <div class="mdp-node n-goal">
+        <h4>Ghai</h4>
+        <div class="rng" style="color:var(--amber);">s = 73</div>
+        <p>Goal win cell</p>
+      </div>
+    </div>
+
+    <div class="three-col" style="flex:1; min-height:0;">
+      <div class="card" data-step="1" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="card-title" style="color:var(--blue);">1. 73-State Global Map</div>
+          <ul class="tight">
+            <li><strong>Regions:</strong> Base <span class="mono">0</span>, Track <span class="mono">1–64</span>, Home <span class="mono">65–72</span>, <em>Ghai</em> <span class="mono">73</span>.</li>
+            <li><strong>Collision Projection:</strong><br><span class="mono" style="font-size:0.84em;">g(i,s) = ((s-1)+16i) mod 64 + 1</span></li>
+            <li><strong>8 Safe Cells:</strong><br><span class="mono" style="font-size:0.84em;">[5, 12, 21, 28, 37, 44, 53, 60]</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" data-step="2" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="card-title" style="color:var(--teal);">2. KoriKhelEnv Interface</div>
+          <ul class="tight">
+            <li><strong>Obs <span class="mono">Box(30,)</span> (<span class="mono">int32</span>):</strong> 16 token coords, roll, bonus flag, 4 capture flags, 4 safe flags, 4 threat distances.</li>
+            <li><strong>Action <span class="mono">Discrete(4)</span>:</strong> Select token <span class="mono">0–3</span>; dynamic <span class="mono">action_masks()</span> enforces legality.</li>
+            <li><strong>Auto-Skip:</strong> Turns with zero valid moves pass automatically.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" data-step="3" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="card-title" style="color:var(--amber);">3. Shaped Rewards</div>
+          <ul class="tight">
+            <li><strong>Progress:</strong> <span class="mono">+0.1/cell</span>; Home sprint <span class="mono">+0.5/cell</span>.</li>
+            <li><strong>Tactical Events:</strong> <span class="mono">+20/-20</span> capture, <span class="mono">+5</span> safe, <span class="mono">-6/max(1,d)</span> threat (<span class="mono">d&le;6</span>).</li>
+            <li><strong>Terminal:</strong> <span class="mono">+30</span> <em>Ghai</em>, <span class="mono">+100/-100</span> Win/Loss, <span class="mono">-2</span> Invalid.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="ftr">
+      <span>A Gymnasium RL Environment for a Traditional Assamese Game</span>
+      <span><strong>4 / 8</strong></span>
+    </div>
+  </section>
+
+  <!-- ══ SLIDE 5: MASKING & TRAINING SETUP ═══════════════════════════════ -->
+  <section data-label="Action Masking"
+           data-speaker-notes="Contrast Standard PPO (-2 penalty, still 11.83% illegal moves after 2M timesteps) against Maskable PPO (logits set to -infinity before softmax, 100% legal). Note transparently that learning rate schedule, gamma, and entropy coefficient also differed across checkpoints.">
+    <div class="hdr">
+      <p class="eyebrow">04 · Method &amp; Training Setup</p>
+      <h2>Invalid-Action Masking Eliminates Exploration Collapse</h2>
+    </div>
+
+    <div class="two-col">
+      <div class="col-stretch">
+        <div class="card red" data-step="1" style="flex:1; display:flex; flex-direction:column; justify-content:center;"
+             data-tip="When some tokens sit at Base and others are on track, non-Jagowa rolls make Base tokens illegal.">
+          <div class="card-title">Standard PPO (Unmasked + &minus;2 Penalty)</div>
+          <ul class="tight">
+            <li><strong>90.62%</strong> of cowrie throws cannot unlock tokens waiting at Base.</li>
+            <li>Illegal picks yield <span class="mono">&minus;2</span> reward with zero state change, wasting steps.</li>
+            <li>Still proposes illegal moves in <strong>11.83%</strong> of turns after 2M timesteps.</li>
+          </ul>
+        </div>
+
+        <div class="card teal" data-step="2" style="flex:1; display:flex; flex-direction:column; justify-content:center;"
+             data-tip="ActionMasker masks illegal logits to minus infinity prior to softmax normalization.">
+          <div class="card-title">Maskable PPO (ActionMasker Logit Zeroing)</div>
+          <ul class="tight">
+            <li>Sets illegal logits to <span class="mono">&minus;&infin;</span> before softmax &rarr; <span class="mono">P(illegal) = 0</span>.</li>
+            <li>Policy gradients update strictly among valid candidate tokens.</li>
+            <li>Guarantees <strong>100.00% rule adherence</strong> across all 30,000 test matches.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-stretch">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <h3 style="font-size:24px; color:var(--navy); margin:0;">Verified Training Configuration (2,000,000 Timesteps, CPU)</h3>
+          <table class="clean">
+            <thead>
+              <tr><th>Setting</th><th>Standard PPO</th><th>Maskable PPO</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Policy Network</td><td>64&times;64 tanh MLP (12,613)</td><td>64&times;64 tanh MLP (12,613)</td></tr>
+              <tr><td>Constraint Handling</td><td>&minus;2 penalty (unmasked)</td><td><span class="mono">action_masks()</span></td></tr>
+              <tr><td>Learning Rate</td><td>3e-4 (constant)</td><td>Linear 3e-4 &rarr; 5e-5</td></tr>
+              <tr><td>&gamma; / ent_coef</td><td>0.99 / 0.0</td><td>0.995 / 0.005</td></tr>
+              <tr><td>PPO Shared</td><td>n_steps=2048, batch=64</td><td>10 epochs, clip=0.2, GAE=0.95</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="padding:20px 26px;">
+          <ul class="tight">
+            <li><strong>Opponents (Seats 1–3):</strong> Greedy priority heuristic (<span class="mono">Capture &gt; Safe &gt; Furthest</span>).</li>
+            <li><strong>Evaluation Fallback:</strong> Standard PPO uses greedy selection plus random legal fallback on violations; Maskable PPO samples masked policy.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="ftr">
+      <span>A Gymnasium RL Environment for a Traditional Assamese Game</span>
+      <span><strong>5 / 8</strong></span>
+    </div>
+  </section>
+
+  <!-- ══ SLIDE 6: TRAINING DYNAMICS ══════════════════════════════════════ -->
+  <section data-label="Training Curves"
+           data-speaker-notes="Point out the clean visual contrast: Maskable PPO (green) stays steady near 59 decisions per match while Standard PPO (red) spikes above 100-200 steps on repeated illegal move penalties.">
+    <div class="hdr">
+      <p class="eyebrow">05 · Training Dynamics</p>
+      <h2>Maskable PPO Stabilizes Episode Horizon (~59 Decisions) &amp; Reward</h2>
+    </div>
+
+    <div class="fig-box" style="flex: 1.55; margin-bottom: 22px; padding: 14px 20px;"
+         data-tip="50-episode moving average across 2,000,000 training timesteps (~1.6 hours on CPU).">
+      <div class="fig-img-wrap">
+        <img src="training_curves_comparison.png" alt="Training Curves Comparison" style="width:94%; max-height:100%;">
+      </div>
+      <div class="fig-cap">50-episode moving average across 2,000,000 timesteps: Episode Reward (left) and Episode Length in decisions (right).</div>
+    </div>
+
+    <div class="three-col" style="height: 175px; flex-shrink:0;">
+      <div class="kpi-card teal" data-step="1">
+        <p class="kpi-num">106.8 &rarr; 109.5</p>
+        <p class="kpi-label">Mean Episode Reward</p>
+        <p class="kpi-sub">107.7 overall across 33,826 logged episodes (~1.6h CPU).</p>
+      </div>
+
+      <div class="kpi-card" data-step="2">
+        <p class="kpi-num blue">59.0 – 59.3</p>
+        <p class="kpi-label">Stable Agent Horizon</p>
+        <p class="kpi-sub">Standard PPO spikes past 100–200 steps on &minus;2 penalties.</p>
+      </div>
+
+      <div class="kpi-card amber" data-step="3">
+        <p class="kpi-num amber">0.591 vs 0.428</p>
+        <p class="kpi-label">Multi-Token Selectivity</p>
+        <p class="kpi-sub">Top-action prob vs. uniform in choice states (43.3% of turns).</p>
+      </div>
+    </div>
+
+    <div class="ftr">
+      <span>A Gymnasium RL Environment for a Traditional Assamese Game</span>
+      <span><strong>6 / 8</strong></span>
+    </div>
+  </section>
+
+  <!-- ══ SLIDE 7: EMPIRICAL EVALUATION ═══════════════════════════════════ -->
+  <section data-label="Results"
+           data-speaker-notes="Present the 30x1,000-game evaluation alongside the 40,000-game heuristic and random-legal baselines. Explain why Random Legal reaches 37.59%: the heuristic opponents greedily advance a single token and expose it to captures.">
+    <div class="hdr">
+      <p class="eyebrow">06 · Empirical Validation</p>
+      <h2>Maskable PPO Wins 36.53% (+11 pp Over Heuristic) With 100% Legality</h2>
+    </div>
+
+    <div class="fig-box" style="flex: 1.25; margin-bottom: 18px; padding: 12px 18px;"
+         data-tip="Pooled evaluation over 30,000 matches (PPO models) and 40,000 matches (Heuristic and Random-Legal baselines).">
+      <div class="fig-img-wrap">
+        <img src="winrates_clean.png" alt="Win Rate and Rule Adherence Comparison" style="width:94%; max-height:100%;">
+      </div>
+    </div>
+
+    <table class="clean" style="margin-bottom: 16px; flex-shrink:0;">
+      <thead>
+        <tr>
+          <th>Policy (Seat 0)</th>
+          <th class="num">Games Evaluated</th>
+          <th class="num">Win Rate (95% CI)</th>
+          <th class="num">Mean Reward</th>
+          <th class="num">Avg Decisions</th>
+          <th class="num">Rule Adherence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Opponent Heuristic</td>
+          <td class="num">40,000</td>
+          <td class="num">25.55 &plusmn; 0.43%</td>
+          <td class="num">83.9</td>
+          <td class="num">52.4</td>
+          <td class="num">100.00%</td>
+        </tr>
+        <tr>
+          <td>Standard PPO (+ fallback)</td>
+          <td class="num">30,000 (30&times;1k)</td>
+          <td class="num">28.86 &plusmn; 0.51%</td>
+          <td class="num">90.5</td>
+          <td class="num">53.7</td>
+          <td class="num">88.17%</td>
+        </tr>
+        <tr class="hl">
+          <td>Maskable PPO</td>
+          <td class="num">30,000 (30&times;1k)</td>
+          <td class="num">36.53 &plusmn; 0.54%</td>
+          <td class="num">109.0</td>
+          <td class="num">59.6</td>
+          <td class="num">100.00%</td>
+        </tr>
+        <tr>
+          <td>Random Legal Baseline</td>
+          <td class="num">40,000</td>
+          <td class="num">37.59 &plusmn; 0.47%</td>
+          <td class="num">110.1</td>
+          <td class="num">60.5</td>
+          <td class="num">100.00%</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout" data-step="1">
+      Key Insight: Maskable PPO beats Heuristic opponents (+11.0 pp) and Standard PPO (+7.7 pp) cleanly; parity with Random Legal (37.59%) reveals greedy furthest-token opponents over-expose solo pieces to capture, motivating self-play next.
+    </div>
+
+    <div class="ftr">
+      <span>A Gymnasium RL Environment for a Traditional Assamese Game</span>
+      <span><strong>7 / 8</strong></span>
+    </div>
+  </section>
+
+  <!-- ══ SLIDE 8: VISUALIZER, CONCLUSION & ROADMAP ═══════════════════════ -->
+  <section data-label="Conclusion & Roadmap"
+           data-speaker-notes="Showcase the Flask 19x19 interactive web board, summarize verified Semester 7 conclusions, and present realistic Semester 8 engineering goals.">
+    <div class="hdr">
+      <p class="eyebrow">07 · Interactive Visualizer &amp; Semester 8 Plan</p>
+      <h2>Live Web Board, Verified Conclusions &amp; Next Semester Roadmap</h2>
+    </div>
+
+    <div class="two-col s8-split">
+      <div class="fig-box" data-tip="Flask backend (/, /reset, /step) rendering live 6-cowrie throws and Maskable PPO decisions on a 19x19 board.">
+        <div class="fig-img-wrap">
+          <img src="gui_board_layout.png" alt="Interactive Flask Web Board">
+        </div>
+        <div class="fig-cap">Flask + 19&times;19 interactive web board (<span class="mono">/</span>, <span class="mono">/reset</span>, <span class="mono">/step</span>) with cowrie animation, 3-blow rule, and live agent inspection.</div>
+      </div>
+
+      <div class="col-stretch">
+        <div class="card teal" data-step="1" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <div class="card-title">Semester 7 Key Conclusions</div>
+          <ul class="tight">
+            <li><strong>Modular Architecture:</strong> 1,718-line decoupled Python engine, 73-state <span class="mono">KoriKhelEnv</span>, and automated smoke tests (<span class="mono">tests/</span>).</li>
+            <li><strong>Action Masking Proven:</strong> Enforces 100.00% legal play (vs. 88.17% unmasked) and lifts win rate to 36.53% over 30,000 matches.</li>
+            <li><strong>Baseline Insight:</strong> Outperforms scripted heuristic play (+11.0 pp) while highlighting high binomial variance (<span class="mono">SD &approx; 149</span>).</li>
+          </ul>
+        </div>
+
+        <div class="card" data-step="2" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <div class="card-title" style="color:var(--blue);">Semester 8 Roadmap (Workable Extensions)</div>
+          <ul class="tight">
+            <li><strong>Add 3–4 Assamese Games:</strong> Expand the suite with <em>Dhop Khel</em>, <em>Tekeli Bhonga</em>, <em>Koni Juj</em>, and <em>Ha-Doo-Doo</em>.</li>
+            <li><strong>Interactive Web Visualizers:</strong> Build board UIs across all newly integrated games.</li>
+            <li><strong>Engine &amp; RL Rigor:</strong> Add 3-blow rule in <span class="mono">engine.py</span>, <span class="mono">gymnasium.register()</span>, equal-hyperparameter seeded ablations &amp; self-play.</li>
+          </ul>
+        </div>
+
+        <div class="repo-strip">
+          <span class="lbl">Open-Source Repository</span>
+          <span class="url">github.com/dipexplorer/assamese-games-rl-suite</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ftr">
+      <span>A Gymnasium RL Environment for a Traditional Assamese Game</span>
+      <span><strong>8 / 8</strong></span>
+    </div>
+  </section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script src="deck-enhance.js"></script>
+<script src="narration-script.js"></script>
+<!-- <script src="narration-audio.js"></script> -->
+<script src="deck-narration.js"></script>
+<script src="deck-export.js"></script>
+
+<!-- Engine-load watchdog -->
+<script>
+(function () {
+  if (window.__deckWatchdog) return; window.__deckWatchdog = 1;
+  function defined() { return !!(window.customElements && customElements.get && customElements.get("deck-stage")); }
+  var box = null;
+  function clear() { if (box && box.parentNode) box.parentNode.removeChild(box); box = null; }
+  if (window.customElements && window.customElements.whenDefined) {
+    try { customElements.whenDefined("deck-stage").then(clear); } catch (e) {}
+  }
+  setTimeout(function () {
+    if (defined() || box) return;
+    box = document.createElement("div");
+    box.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:8vw;background:#0b0b0f;color:#e9e9ee;font:500 16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;");
+    var inner = document.createElement("div");
+    inner.style.maxWidth = "34em";
+    var h = document.createElement("div");
+    h.style.cssText = "font-size:22px;font-weight:700;margin-bottom:.55em;";
+    h.textContent = "Deck engine didn’t load";
+    var p = document.createElement("div");
+    p.style.opacity = ".82";
+    p.textContent = "Open KoriKhel_7sem_OpenDeck.html as a standalone bundle to view offline.";
+    inner.appendChild(h); inner.appendChild(p); box.appendChild(inner);
+    (document.body || document.documentElement).appendChild(box);
+  }, 2200);
+})();
+</script>
+
+</body>
+</html>

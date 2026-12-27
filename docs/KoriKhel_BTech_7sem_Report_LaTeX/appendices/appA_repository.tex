@@ -1,0 +1,37 @@
+\chapter{Repository and Usage Guide}
+\label{app:repo}
+
+\section{Repository Layout}
+The open-source repository \repo{} follows a modular layered layout:
+{\linespread{1.05}\selectfont\footnotesize\begin{verbatim}
+.
+|-- environments/kori_khel_env.py    Gymnasium environment
+|-- game_engines/kori_khel/engine.py Rules, dice, captures
+|-- training/kori_khel/              PPO & Maskable PPO scripts + logs
+|-- agents/kori_khel/                Trained checkpoints (.zip)
+|-- evaluation/kori_khel/            Evaluation scripts & plots
+|-- visualization/                   Flask server & web UI
+|-- tests/                           Engine & env smoke tests
+`-- docs/                            Abstract, poster, rulebook
+\end{verbatim}}
+
+\section{Installation and Execution Commands}
+Python 3.10 or higher is required. Clone the repository, install dependencies, and run training, evaluation, or the interactive board UI:
+{\linespread{1.05}\selectfont\footnotesize\begin{verbatim}
+git clone https://github.com/dipexplorer/assamese-games-rl-suite.git
+cd assamese-games-rl-suite
+python -m venv .venv && source .venv/bin/activate
+pip install -e .
+
+# Train baseline agents (2M timesteps each)
+python -m training.kori_khel.train_maskable_ppo
+python -m training.kori_khel.train_ppo
+
+# Run 1,000-game benchmarks and regenerate plots
+python -m evaluation.kori_khel.evaluate_maskable_ppo
+python -m evaluation.kori_khel.evaluate
+python -m evaluation.kori_khel.generate_benchmark_plots
+
+# Launch interactive web board (http://127.0.0.1:5000)
+python -m visualization.gui_server
+\end{verbatim}}

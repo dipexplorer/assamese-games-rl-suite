@@ -1,0 +1,15 @@
+\chapter{Additional Source Listings}
+\label{app:listings}
+
+\section{Evaluation Loops}
+Listing~\ref{lst:evalmask} shows the decision loop of the Maskable PPO evaluation and Listing~\ref{lst:evalstd} that of the standard PPO evaluation. The differences between the two protocols (stochastic versus deterministic action selection, and the random fallback) are visible in the calls to \code{model.predict}.
+
+\srcexcerpt{lst:evalmask}{evaluate_maskable_ppo}{60}{92}{Decision loop of the Maskable PPO evaluation (\texttt{evaluate\_maskable\_ppo.py}).}
+
+\srcexcerpt{lst:evalstd}{evaluate}{44}{66}{Decision loop of the standard PPO evaluation (\texttt{evaluate.py}).}
+
+\section{Standard PPO Configuration}
+\srcexcerpt{lst:trainstd}{train_ppo}{30}{42}{Standard PPO configuration (\texttt{train\_ppo.py}).}
+
+\section{Three-Blow Rule in the Visualiser}
+\srcexcerpt{lst:gui}{gui_server}{111}{127}{The three-bonus-turn rule as implemented in the web visualiser (\texttt{gui\_server.py}). The same rule does not exist in the engine or environment used for training.}
